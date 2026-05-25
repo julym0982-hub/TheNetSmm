@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TheNetSMM</title>
+<script src="/config.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+body{font-family:'Nunito',system-ui,sans-serif;background:#F3F4F6;color:#111827;-webkit-font-smoothing:antialiased}
+
+/* ── Layout ── */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;background:#fff;border-right:1px solid #E5E7EB;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;flex-shrink:0}
+.main{flex:1;overflow-x:hidden}
+
+/* Sidebar */
+.sb-logo{padding:20px 18px;border-bottom:1px solid #F3F4F6}
+.sb-logo-text{font-size:1.2rem;font-weight:900;letter-spacing:-.5px;color:#1E1B4B}
+.sb-logo-text span{color:#E91E8C}
+.sb-logo-badge{font-size:.65rem;background:#EDE9FE;color:#7C3AED;padding:2px 8px;border-radius:20px;font-weight:800;margin-left:6px;vertical-align:middle}
+.sb-nav{flex:1;padding:12px 10px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;cursor:pointer;font-size:.875rem;font-weight:700;color:#374151;transition:all .15s;margin-bottom:2px;text-decoration:none;background:none;border:none;width:100%;font-family:inherit;text-align:left}
+.sb-item:hover{background:#F5F3FF;color:#7C3AED}
+.sb-item.active{background:#EDE9FE;color:#7C3AED}
+.sb-item svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+.sb-bottom{padding:12px 10px;border-top:1px solid #F3F4F6}
+.sb-admin-info{font-size:.75rem;color:#9CA3AF;padding:0 12px;margin-bottom:8px}
+.sb-admin-email{font-weight:700;color:#374151;font-size:.8rem}
+
+/* Header */
+.page-header{background:#fff;border-bottom:1px solid #E5E7EB;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.page-title{font-size:1.1rem;font-weight:900;color:#111827}
+.page-subtitle{font-size:.78rem;color:#9CA3AF;margin-top:2px}
+.refresh-btn{background:none;border:1.5px solid #E5E7EB;border-radius:10px;padding:8px 14px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit;color:#374151;transition:all .15s}
+.refresh-btn:hover{border-color:#7C3AED;color:#7C3AED}
+
+/* Content area */
+.content{padding:20px 24px}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat-card{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat-card .val{font-size:1.6rem;font-weight:900;color:#1E1B4B;margin-top:4px}
+.stat-card .lbl{font-size:.75rem;color:#9CA3AF;font-weight:700}
+.stat-card .icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.stat-card .icon svg{width:20px;height:20px;fill:#fff}
+.ic-purple{background:linear-gradient(135deg,#7C3AED,#9333EA)}
+.ic-yellow{background:linear-gradient(135deg,#D97706,#F59E0B)}
+.ic-green{background:linear-gradient(135deg,#059669,#10B981)}
+.ic-blue{background:linear-gradient(135deg,#2563EB,#3B82F6)}
+
+/* Filter tabs */
+.filter-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-btn{padding:8px 16px;border-radius:10px;border:1.5px solid #E5E7EB;background:#fff;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit;color:#6B7280;transition:all .15s}
+.filter-btn.active{background:#7C3AED;color:#fff;border-color:#7C3AED}
+.filter-btn:hover:not(.active){border-color:#7C3AED;color:#7C3AED}
+.filter-count{font-size:.7rem;background:#F3F4F6;color:#6B7280;padding:1px 7px;border-radius:10px;margin-left:4px}
+.filter-count.yellow{background:#FEF3C7;color:#D97706}
+.filter-count.green{background:#D1FAE5;color:#059669}
+
+/* Fund request cards */
+.req-grid{display:grid;gap:14px}
+.req-card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.06);border:1.5px solid transparent;transition:border-color .2s}
+.req-card:hover{border-color:#E5E7EB}
+.req-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.req-user{display:flex;align-items:center;gap:10px}
+.req-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#C026D3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.req-avatar svg{width:22px;height:22px;fill:#fff}
+.req-name{font-size:.95rem;font-weight:800;color:#111827}
+.req-email{font-size:.75rem;color:#6B7280;margin-top:1px}
+.badge{padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:800;white-space:nowrap}
+.badge-pending{background:#FEF3C7;color:#D97706}
+.badge-approved{background:#D1FAE5;color:#059669}
+.badge-rejected{background:#FEE2E2;color:#DC2626}
+
+.req-info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.req-info-box{background:#F9FAFB;border-radius:10px;padding:10px 12px}
+.req-info-label{font-size:.68rem;color:#9CA3AF;font-weight:700;margin-bottom:3px}
+.req-info-val{font-size:.92rem;font-weight:800;color:#1E1B4B}
+
+.req-screenshot{width:100%;max-height:200px;object-fit:cover;border-radius:10px;cursor:pointer;border:1.5px solid #E5E7EB;margin-bottom:14px;transition:opacity .15s}
+.req-screenshot:hover{opacity:.88}
+.req-date{font-size:.72rem;color:#9CA3AF;margin-bottom:12px}
+.req-note{font-size:.8rem;color:#6B7280;background:#F9FAFB;border-radius:8px;padding:8px 10px;margin-bottom:10px}
+
+/* Action area */
+.action-area{display:flex;flex-direction:column;gap:10px}
+.action-row{display:flex;gap:8px;align-items:center}
+.amount-inp{flex:1;border:1.5px solid #E5E7EB;border-radius:10px;padding:10px 13px;font-size:.9rem;font-weight:700;font-family:inherit;outline:none;color:#1E1B4B}
+.amount-inp:focus{border-color:#7C3AED}
+.note-inp{width:100%;border:1.5px solid #E5E7EB;border-radius:10px;padding:9px 13px;font-size:.85rem;font-family:inherit;color:#374151;outline:none;resize:none;display:none}
+.note-inp.show{display:block}
+.btn-row{display:flex;gap:8px}
+.btn-approve{flex:1;padding:11px;border:none;border-radius:10px;background:linear-gradient(90deg,#059669,#10B981);color:#fff;font-size:.875rem;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity .15s}
+.btn-approve:hover{opacity:.88}
+.btn-approve:disabled{opacity:.5;cursor:not-allowed}
+.btn-reject{flex:1;padding:11px;border:none;border-radius:10px;background:linear-gradient(90deg,#DC2626,#EF4444);color:#fff;font-size:.875rem;font-weight:800;cursor:pointer;font-family:inherit;transition:opacity .15s}
+.btn-reject:hover{opacity:.88}
+.btn-reject:disabled{opacity:.5;cursor:not-allowed}
+.action-done{font-size:.875rem;font-weight:800;text-align:center;padding:10px;border-radius:10px}
+.action-done.approved{background:#D1FAE5;color:#059669}
+.action-done.rejected{background:#FEE2E2;color:#DC2626}
+
+/* Users table */
+.users-table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.users-table th{background:#F9FAFB;padding:12px 16px;text-align:left;font-size:.78rem;font-weight:800;color:#6B7280;border-bottom:1px solid #E5E7EB}
+.users-table td{padding:14px 16px;border-bottom:1px solid #F3F4F6;font-size:.875rem;color:#374151;vertical-align:middle}
+.users-table tr:last-child td{border-bottom:none}
+.users-table tr:hover td{background:#FAFAFA;cursor:pointer}
+.user-cell{display:flex;align-items:center;gap:10px}
+.user-dot{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#C026D3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.user-dot svg{width:18px;height:18px;fill:#fff}
+.user-name-cell{font-weight:800;color:#111827}
+.user-email-cell{font-size:.78rem;color:#9CA3AF}
+.balance-chip{background:#EDE9FE;color:#7C3AED;padding:3px 10px;border-radius:20px;font-size:.78rem;font-weight:800;white-space:nowrap}
+.admin-chip{background:#FEF3C7;color:#D97706;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:800;margin-left:5px}
+.view-btn{padding:6px 14px;border:1.5px solid #7C3AED;border-radius:8px;color:#7C3AED;font-size:.78rem;font-weight:700;cursor:pointer;background:none;font-family:inherit;transition:all .15s}
+.view-btn:hover{background:#7C3AED;color:#fff}
+
+/* User detail modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+.modal-overlay.hidden{display:none}
+.modal-box{background:#fff;border-radius:20px;width:100%;max-width:640px;overflow:hidden;margin:auto}
+.modal-header{padding:18px 22px;border-bottom:1px solid #F3F4F6;display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:1rem;font-weight:900;color:#111827}
+.modal-close{background:none;border:none;cursor:pointer;padding:4px;border-radius:8px;color:#9CA3AF;font-size:1.3rem;line-height:1}
+.modal-close:hover{background:#F3F4F6;color:#374151}
+.modal-body{padding:20px 22px;max-height:80vh;overflow-y:auto}
+.modal-section{margin-bottom:18px}
+.modal-section-title{font-size:.78rem;font-weight:800;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.user-stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.user-stat-box{background:#F9FAFB;border-radius:10px;padding:10px 12px}
+.user-stat-val{font-size:1.1rem;font-weight:900;color:#1E1B4B}
+.user-stat-lbl{font-size:.7rem;color:#9CA3AF;font-weight:700;margin-top:2px}
+.mini-req{background:#F9FAFB;border-radius:10px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.mini-req-img{width:60px;height:50px;border-radius:8px;object-fit:cover;cursor:pointer;flex-shrink:0}
+.mini-req-info{flex:1}
+.mini-req-txn{font-size:.82rem;font-weight:800;color:#1E1B4B}
+.mini-req-amt{font-size:.78rem;color:#6B7280;margin-top:2px}
+.mini-req-date{font-size:.72rem;color:#9CA3AF}
+.balance-edit-row{display:flex;gap:8px;align-items:center;margin-top:10px}
+.bal-inp{flex:1;border:1.5px solid #E5E7EB;border-radius:10px;padding:9px 13px;font-size:.9rem;font-weight:700;font-family:inherit;outline:none}
+.bal-inp:focus{border-color:#7C3AED}
+.bal-save-btn{padding:9px 18px;border:none;border-radius:10px;background:#7C3AED;color:#fff;font-size:.85rem;font-weight:800;cursor:pointer;font-family:inherit}
+.bal-save-btn:hover{opacity:.88}
+
+/* Image viewer */
+.img-viewer{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px}
+.img-viewer.hidden{display:none}
+.img-viewer img{max-width:100%;max-height:100%;border-radius:12px;object-fit:contain}
+.img-viewer-close{position:absolute;top:16px;right:16px;background:rgba(255,255,255,.2);border:none;border-radius:50%;width:40px;height:40px;color:#fff;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* Loading / empty */
+.loading{text-align:center;padding:50px 20px;color:#9CA3AF;font-weight:700}
+.empty{text-align:center;padding:50px 20px;color:#9CA3AF}
+.empty svg{width:48px;height:48px;fill:#D1D5DB;margin-bottom:12px}
+.empty p{font-weight:700;font-size:.9rem}
+
+/* Login screen */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#5B1AB0,#8B2FC9,#E91E8C);padding:20px}
+.login-card{background:#fff;border-radius:24px;padding:36px 30px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.login-logo{text-align:center;margin-bottom:20px;font-size:1.5rem;font-weight:900;color:#1E1B4B}
+.login-logo span{color:#E91E8C}
+.login-badge{display:inline-block;background:#EDE9FE;color:#7C3AED;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:800;margin-left:6px}
+.login-subtitle{text-align:center;color:#9CA3AF;font-size:.85rem;margin-bottom:24px}
+.login-group{margin-bottom:16px}
+.login-label{font-size:.85rem;font-weight:700;color:#374151;margin-bottom:7px;display:block}
+.login-input{width:100%;border:1.5px solid #E5E7EB;border-radius:13px;padding:12px 14px;font-size:.9rem;font-family:inherit;color:#374151;outline:none}
+.login-input:focus{border-color:#7C3AED}
+.login-btn{width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(90deg,#7B3FBF,#E91E8C);color:#fff;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:8px;box-shadow:0 5px 18px rgba(124,58,237,.38)}
+.login-btn:hover{opacity:.91}
+.login-btn:disabled{opacity:.55}
+.login-err{background:#FEF2F2;border:1.5px solid #FECACA;color:#DC2626;border-radius:10px;padding:10px 14px;font-size:.85rem;font-weight:700;text-align:center;margin-bottom:14px;display:none}
+.login-err.show{display:block}
+
+@media(max-width:768px){
+  .layout{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:static;flex-direction:row;border-right:none;border-bottom:1px solid #E5E7EB}
+  .sb-nav{display:flex;flex-direction:row;padding:8px;overflow-x:auto;flex:1}
+  .sb-item{flex-direction:column;gap:3px;padding:8px;font-size:.65rem;min-width:60px;align-items:center}
+  .sb-logo{padding:12px;display:none}
+  .sb-bottom{display:none}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .req-info-grid{grid-template-columns:repeat(2,1fr)}
+  .content{padding:12px}
+}
+
+.login-badge,.login-subtitle{display:none!important}
+.login-input::placeholder{color:transparent!important}
+.login-input::-webkit-input-placeholder{color:transparent!important}
+.login-input::-moz-placeholder{color:transparent!important}
+.login-input:-ms-input-placeholder{color:transparent!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ── LOGIN SCREEN ─────────────────────────────────────── -->
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">TheNet<span>SMM</span></div>
+      <div class="login-err" id="loginErr"></div>
+      <div class="login-group">
+        <label class="login-label">Email</label>
+        <input class="login-input" type="email" id="loginEmail" autocomplete="off" />
+      </div>
+      <div class="login-group">
+        <label class="login-label">Password</label>
+        <input class="login-input" type="password" id="loginPass" autocomplete="off"
+               onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <button class="login-btn" id="loginBtn" onclick="doLogin()">Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADMIN DASHBOARD ──────────────────────────────────── -->
+<div id="adminScreen" style="display:none">
+  <div class="layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sb-logo">
+        <div class="sb-logo-text">TheNet<span>SMM</span><span class="sb-logo-badge">Admin</span></div>
+      </div>
+      <nav class="sb-nav">
+        <button class="sb-item active" id="sb-dashboard" onclick="showSection('dashboard')">
+          <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+          Dashboard
+        </button>
+        <button class="sb-item" id="sb-fundrequests" onclick="showSection('fundrequests')">
+          <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+          Fund Requests
+        </button>
+        <button class="sb-item" id="sb-users" onclick="showSection('users')">
+          <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          Users
+        </button>
+        <button class="sb-item" id="sb-orders" onclick="showSection('orders')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px">
+            <path d="M9 11H3v8h6zM21 5h-6v14h6zM15 9h-6v10h6z"/>
+          </svg>
+          Orders
+        </button>
+        <button class="sb-item" id="sb-services" onclick="showSection('services')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Services
+        </button>
+        <button class="sb-item" id="sb-sbservices" onclick="showSection('sbservices')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px">
+            <circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/>
+          </svg>
+          Provider B Services
+        </button>
+        <button class="sb-item" id="sb-coupons" onclick="showSection('coupons')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M20 12c0-1.1.9-2 2-2V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2z"/></svg>
+          Coupons
+        </button>
+        <button class="sb-item" id="sb-notes" onclick="showSection('notes')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Note Box
+        </button>
+        <button class="sb-item" id="sb-audit" onclick="showSection('audit')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px">
+            <path d="M12 8v4l3 3M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          Audit Logs
+        </button>
+        <button class="sb-item" id="sb-settings" onclick="showSection('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:18px;height:18px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+      </nav>
+      <div class="sb-bottom">
+        <div class="sb-admin-info">Logged in as</div>
+        <div class="sb-admin-email" id="adminEmail">—</div>
+        <button class="sb-item" style="margin-top:6px;color:#EF4444" onclick="doLogout()">
+          <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+          Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+
+      <!-- DASHBOARD -->
+      <div id="sec-dashboard">
+        <div class="page-header">
+          <div><div class="page-title">Dashboard</div><div class="page-subtitle">Overview at a glance</div></div>
+          <button class="refresh-btn" onclick="loadDashboard()">⟳ Refresh</button>
+        </div>
+        <div class="content">
+          <div class="stats-row">
+            <div class="stat-card">
+              <div class="icon ic-purple"><svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div>
+              <div class="lbl">Total Users</div>
+              <div class="val" id="stat-users">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="icon ic-yellow"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg></div>
+              <div class="lbl">Pending Deposits</div>
+              <div class="val" id="stat-pending">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="icon ic-green"><svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+              <div class="lbl">Approved Today</div>
+              <div class="val" id="stat-approved">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="icon ic-blue"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm4.24 16L12 15.45 7.77 18l1.12-4.81-3.73-3.23 4.92-.42L12 5l1.92 4.53 4.92.42-3.73 3.23L16.23 18z"/></svg></div>
+              <div class="lbl">Total Requests</div>
+              <div class="val" id="stat-total">—</div>
+            </div>
+          </div>
+          <!-- ── Charts row ── -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;padding:8px 0 20px">
+
+            <!-- Orders by Status (Doughnut) -->
+            <div style="background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+              <div style="font-size:.9rem;font-weight:800;color:#1F2937;margin-bottom:8px">📊 Orders by Status</div>
+              <div style="position:relative;height:260px">
+                <canvas id="chartStatus"></canvas>
+              </div>
+            </div>
+
+            <!-- Revenue by Provider (Pie) -->
+            <div style="background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+              <div style="font-size:.9rem;font-weight:800;color:#1F2937;margin-bottom:8px">💰 Revenue by Provider</div>
+              <div style="position:relative;height:260px">
+                <canvas id="chartProvider"></canvas>
+              </div>
+            </div>
+
+            <!-- Daily Orders (Line) -->
+            <div style="grid-column:1/-1;background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+              <div style="font-size:.9rem;font-weight:800;color:#1F2937;margin-bottom:8px">📈 Daily Orders (Last 14 Days)</div>
+              <div style="position:relative;height:280px">
+                <canvas id="chartDaily"></canvas>
+              </div>
+            </div>
+
+            <!-- Conversion / Activity Metrics -->
+            <div style="grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px">
+              <div style="background:linear-gradient(135deg,#EDE9FE,#F5F3FF);border-radius:14px;padding:16px;text-align:center">
+                <div style="font-size:.78rem;color:#7C3AED;font-weight:700">Active Users</div>
+                <div id="metric-active" style="font-size:1.6rem;font-weight:900;color:#5B21B6;margin-top:4px">—</div>
+                <div style="font-size:.7rem;color:#9CA3AF;margin-top:2px">last 7 days</div>
+              </div>
+              <div style="background:linear-gradient(135deg,#D1FAE5,#ECFDF5);border-radius:14px;padding:16px;text-align:center">
+                <div style="font-size:.78rem;color:#059669;font-weight:700">Completion Rate</div>
+                <div id="metric-rate" style="font-size:1.6rem;font-weight:900;color:#065F46;margin-top:4px">—</div>
+                <div style="font-size:.7rem;color:#9CA3AF;margin-top:2px">all-time</div>
+              </div>
+              <div style="background:linear-gradient(135deg,#FEF3C7,#FFFBEB);border-radius:14px;padding:16px;text-align:center">
+                <div style="font-size:.78rem;color:#D97706;font-weight:700">Avg Order Value</div>
+                <div id="metric-avg" style="font-size:1.6rem;font-weight:900;color:#92400E;margin-top:4px">—</div>
+                <div style="font-size:.7rem;color:#9CA3AF;margin-top:2px">in Ks</div>
+              </div>
+              <div style="background:linear-gradient(135deg,#FEE2E2,#FEF2F2);border-radius:14px;padding:16px;text-align:center">
+                <div style="font-size:.78rem;color:#DC2626;font-weight:700">Cancelled Orders</div>
+                <div id="metric-canceled" style="font-size:1.6rem;font-weight:900;color:#991B1B;margin-top:4px">—</div>
+                <div style="font-size:.7rem;color:#9CA3AF;margin-top:2px">all-time</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- FUND REQUESTS -->
+      <div id="sec-fundrequests" style="display:none">
+        <div class="page-header">
+          <div><div class="page-title">Fund Requests</div><div class="page-subtitle">Review and approve deposit requests</div></div>
+          <button class="refresh-btn" onclick="loadFundRequests(currentFRStatus)">⟳ Refresh</button>
+        </div>
+        <div class="content">
+          <div class="filter-bar">
+            <button class="filter-btn active" id="fr-pending"  onclick="loadFundRequests('Pending')">
+              ⏳ Pending <span class="filter-count yellow" id="cnt-pending">0</span>
+            </button>
+            <button class="filter-btn" id="fr-approved" onclick="loadFundRequests('Approved')">
+              ✅ Approved <span class="filter-count green" id="cnt-approved">0</span>
+            </button>
+            <button class="filter-btn" id="fr-rejected" onclick="loadFundRequests('Rejected')">
+              ❌ Rejected
+            </button>
+          </div>
+          <div class="req-grid" id="frList">
+            <div class="loading">⏳ Loading fund requests...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- USERS -->
+      <div id="sec-users" style="display:none">
+        <div class="page-header">
+          <div><div class="page-title">Users</div><div class="page-subtitle">All registered accounts</div></div>
+          <button class="refresh-btn" onclick="loadUsers()">⟳ Refresh</button>
+        </div>
+        <div class="content">
+          <!-- Search bar -->
+          <div style="margin-bottom:16px">
+            <input type="text" id="userSearchInp"
+              placeholder="🔍 Search by name, email, or phone..."
+              oninput="onUserSearch()"
+              style="width:100%;padding:11px 16px;border:1.5px solid #E5E7EB;
+                border-radius:11px;font-size:.9rem;outline:none;background:#F9FAFB;
+                font-family:inherit;box-sizing:border-box"/>
+          </div>
+          <table class="users-table" id="usersTable">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Balance</th>
+                <th>Orders</th>
+                <th>Joined</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="usersBody">
+              <tr><td colspan="5" class="loading">⏳ Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ─── ORDERS MANAGEMENT ─── -->
+      <div id="sec-orders" style="display:none">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📦 All Orders</div>
+            <div class="page-subtitle">Monitor and manage user orders</div>
+          </div>
+          <button class="refresh-btn" onclick="loadAdminOrders()">⟳ Refresh</button>
+        </div>
+        <div class="content">
+          <!-- Search + Filter -->
+          <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+            <input type="text" id="adminOrderSearch"
+              placeholder="🔍 Search by link, service, user email, or order ID..."
+              oninput="onAdminOrderSearch()"
+              style="flex:1;min-width:240px;padding:10px 14px;border:1.5px solid #E5E7EB;
+                border-radius:10px;outline:none;font-size:.9rem;background:#F9FAFB;
+                font-family:inherit;box-sizing:border-box"/>
+            <select id="adminOrderStatus" onchange="loadAdminOrders()"
+              style="padding:10px 14px;border:1.5px solid #E5E7EB;border-radius:10px;
+                outline:none;font-size:.88rem;background:#fff;font-weight:600">
+              <option value="">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In progress">In Progress</option>
+              <option value="Processing">Processing</option>
+              <option value="Completed">Completed</option>
+              <option value="Partial">Partial</option>
+              <option value="Canceled">Cancelled</option>
+            </select>
+          </div>
+
+          <!-- Orders list -->
+          <div id="adminOrdersList" style="background:#fff;border-radius:14px;
+            box-shadow:0 2px 8px rgba(0,0,0,.05);overflow:hidden">
+            <div style="padding:30px;text-align:center;color:#9CA3AF">Loading orders...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── Services Management ─── -->
+      <div id="sec-services" style="display:none;padding:16px">
+
+  <!-- ── Mode Selector ── -->
+  <div style="background:#fff;border:1.5px solid #E5E7EB;border-radius:14px;padding:16px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div style="font-weight:900;font-size:.9rem;color:#1E1B4B">🎛 Filter Mode</div>
+    <button onclick="resyncServices()"
+      style="padding:8px 14px;border:none;border-radius:10px;background:#EF4444;color:#fff;font-weight:800;cursor:pointer;font-size:.8rem">
+      🔄 JAP ဖျက် / Provider A ပြန် Sync
+    </button>
+  </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:8px 14px;border-radius:10px;border:2px solid #E5E7EB;font-weight:700;font-size:.83rem;transition:all .2s" id="mode-all-lbl">
+        <input type="radio" name="filterMode" value="all" onchange="setMode('all')"/> 🌐 All Services
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:8px 14px;border-radius:10px;border:2px solid #E5E7EB;font-weight:700;font-size:.83rem;transition:all .2s" id="mode-wl-lbl">
+        <input type="radio" name="filterMode" value="whitelist" onchange="setMode('whitelist')"/> ✅ Whitelist
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:8px 14px;border-radius:10px;border:2px solid #E5E7EB;font-weight:700;font-size:.83rem;transition:all .2s" id="mode-bl-lbl">
+        <input type="radio" name="filterMode" value="blacklist" onchange="setMode('blacklist')"/> ❌ Blacklist
+      </label>
+    </div>
+    <div id="modeDesc" style="font-size:.8rem;color:#6B7280;line-height:1.6"></div>
+    <div id="modeMsg" style="font-size:.82rem;font-weight:700;margin-top:6px"></div>
+  </div>
+
+  <!-- ── Category Names ── -->
+  <div style="background:#fff;border:1.5px solid #E5E7EB;border-radius:14px;padding:16px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-weight:900;font-size:.9rem;color:#1E1B4B">📂 Categories စီမံခန့်ခွဲမှု</div>
+      <button onclick="saveCategoryNames()" style="padding:7px 14px;border:none;border-radius:9px;background:linear-gradient(90deg,#7B3FBF,#E91E8C);color:#fff;font-weight:800;cursor:pointer;font-size:.82rem">💾 Save All</button>
+    </div>
+    <p style="font-size:.78rem;color:#6B7280;margin-bottom:10px">
+      👁 Toggle ကို OFF လုပ်ရင် category ထဲက services အကုန် users မမြင်ရ
+    </p>
+    <div id="catList"></div>
+    <div id="catMsg" style="font-size:.82rem;font-weight:700;margin-top:8px"></div>
+  </div>
+
+  <!-- ── Services List ── -->
+  <div style="background:#fff;border:1.5px solid #E5E7EB;border-radius:14px;overflow:hidden">
+    <div style="padding:12px 14px;background:#F3F4F6;border-bottom:1px solid #E5E7EB">
+      <div style="font-weight:900;font-size:.9rem;color:#1E1B4B;margin-bottom:8px">🗂 Services List</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="svcSearch" type="text" placeholder="🔍 ID or Name search..."
+          oninput="svcPage=1;loadSvcCache()"
+          style="flex:1;min-width:160px;padding:8px 12px;border:1.5px solid #E5E7EB;border-radius:9px;font-size:.83rem;outline:none"/>
+        <select id="svcCatFilter" onchange="svcPage=1;loadSvcCache()"
+          style="padding:8px 10px;border:1.5px solid #E5E7EB;border-radius:9px;font-size:.83rem;outline:none;background:#fff">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+    </div>
+    <div id="svcTableWrap" style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:.82rem">
+        <thead>
+          <tr style="background:#F9FAFB;border-bottom:1.5px solid #E5E7EB">
+            <th style="padding:10px 12px;text-align:left;font-weight:800;color:#374151">ID</th>
+            <th style="padding:10px 12px;text-align:left;font-weight:800;color:#374151">Original Name</th>
+            <th style="padding:10px 12px;text-align:left;font-weight:800;color:#374151">Custom ID</th>
+            <th style="padding:10px 12px;text-align:left;font-weight:800;color:#374151">Custom Name</th>
+            <th style="padding:10px 12px;text-align:left;font-weight:800;color:#374151">⏱ Avg Time</th>
+            <th style="padding:10px 12px;text-align:center;font-weight:800;color:#374151">👁 Show</th>
+            <th style="padding:10px 12px;text-align:center;font-weight:800;color:#374151">✅ WL</th>
+            <th style="padding:10px 12px;text-align:center;font-weight:800;color:#374151">❌ BL</th>
+            <th style="padding:10px 12px;text-align:center;font-weight:800;color:#374151">💾</th>
+          </tr>
+        </thead>
+        <tbody id="svcTableBody"></tbody>
+      </table>
+    </div>
+    <!-- Pagination -->
+    <div style="padding:10px 14px;border-top:1px solid #E5E7EB;display:flex;gap:8px;align-items:center;justify-content:space-between">
+      <div id="svcPageInfo" style="font-size:.8rem;color:#6B7280"></div>
+      <div style="display:flex;gap:6px">
+        <button onclick="svcPage--;loadSvcCache()" id="svcPrev"
+          style="padding:6px 12px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;cursor:pointer;font-size:.8rem;font-weight:700">‹ Prev</button>
+        <button onclick="svcPage++;loadSvcCache()" id="svcNext"
+          style="padding:6px 12px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;cursor:pointer;font-size:.8rem;font-weight:700">Next ›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+      <!-- SB (SHWEBOST) SERVICES -->
+      <div id="sec-sbservices" style="display:none;padding:16px">
+        <div class="page-header">
+          <div>
+            <div class="page-title">⚡ Provider B Services</div>
+            <div class="page-subtitle">Manage services from Provider B provider</div>
+          </div>
+          <button onclick="resyncProviderB()" style="padding:7px 16px;border:none;border-radius:10px;background:#10B981;color:#fff;font-weight:700;cursor:pointer">🔄 Resync SB</button>
+        </div>
+        <div class="content">
+          <!-- Search & Filter -->
+          <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+            <input id="sbSearch" type="text" placeholder="🔍 Search by ID or name..."
+              oninput="loadSBServices()" style="flex:1;min-width:180px;padding:8px 12px;
+              border:1.5px solid #E5E7EB;border-radius:10px;outline:none;font-size:.85rem"/>
+            <select id="sbCatFilter" onchange="loadSBServices()"
+              style="padding:8px 12px;border:1.5px solid #E5E7EB;border-radius:10px;outline:none;font-size:.85rem;background:#fff">
+              <option value="">All Categories</option>
+            </select>
+          </div>
+          <!-- Table -->
+          <div style="overflow-x:auto;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+            <table style="width:100%;border-collapse:collapse;background:#fff;font-size:.8rem">
+              <thead style="background:#F3F4F6">
+                <tr>
+                  <th style="padding:10px 12px;text-align:left;font-weight:800;color:#374151;white-space:nowrap">ID</th>
+                  <th style="padding:10px 12px;text-align:left;font-weight:800;color:#374151">Original Name</th>
+                  <th style="padding:10px 12px;text-align:left;font-weight:800;color:#374151">Custom ID</th>
+                  <th style="padding:10px 12px;text-align:left;font-weight:800;color:#374151">Custom Name</th>
+                  <th style="padding:10px 12px;text-align:left;font-weight:800;color:#374151">Move to Category</th>
+                  <th style="padding:10px 12px;text-align:left;font-weight:800;color:#374151">⏱ Avg Time</th>
+                  <th style="padding:10px 12px;text-align:center;font-weight:800;color:#374151">👁</th>
+                  <th style="padding:10px 12px;text-align:center;font-weight:800;color:#374151">WL</th>
+                  <th style="padding:10px 12px;text-align:center;font-weight:800;color:#374151">BL</th>
+                  <th style="padding:10px 12px;text-align:center;font-weight:800;color:#374151">💾</th>
+                </tr>
+              </thead>
+              <tbody id="sbTableBody">
+                <tr><td colspan="9" style="padding:20px;text-align:center;color:#9CA3AF">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- Pagination -->
+          <div id="sbPagination" style="display:flex;justify-content:center;gap:8px;margin-top:14px"></div>
+          <div style="text-align:center;margin-top:8px;font-size:.8rem;color:#9CA3AF" id="sbTotal"></div>
+
+          <!-- SB Categories custom names -->
+          <div style="background:#fff;border-radius:14px;padding:18px 20px;margin-top:16px;box-shadow:0 2px 8px rgba(0,0,0,.05)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <h4 style="margin:0;font-size:.9rem;color:#1F2937">📂 Provider B Category Custom Names</h4>
+              <button onclick="saveSBCategoryNames()"
+                style="padding:5px 14px;border:none;border-radius:8px;background:#10B981;color:#fff;font-weight:700;cursor:pointer;font-size:.8rem">
+                💾 Save Names
+              </button>
+            </div>
+            <div id="sbCategoryList" style="font-size:.82rem;color:#6B7280">Loading categories...</div>
+            <div style="margin-top:10px;font-size:.75rem;color:#9CA3AF;padding:8px 10px;background:#F9FAFB;border-radius:8px">
+              💡 <strong>Toggle off</strong> → SB category ထဲ ကိုယ်တိုင်ရှိနေတဲ့ services ပိတ်မည်<br>
+              &nbsp;&nbsp;&nbsp;&nbsp;Provider A categories ထဲ ရွှေ့ထားတဲ့ services ကတော့ ပိတ်မသွားဘူး
+            </div>
+          </div>
+        </div>
+      </div><!-- /sec-sbservices -->
+
+      <!-- COUPONS -->
+      <div id="sec-coupons" style="display:none;padding:16px">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🎟️ Coupon Codes</div>
+            <div class="page-subtitle">Create and manage coupon codes</div>
+          </div>
+        </div>
+        <div class="content">
+
+          <!-- Create Coupon -->
+          <div style="background:#fff;border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+            <h3 style="margin:0 0 16px;font-size:1rem;color:#1F2937">➕ Create Coupon</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px">
+              <div>
+                <label style="font-size:.78rem;font-weight:700;color:#374151;display:block;margin-bottom:5px">Code (blank = auto-generate)</label>
+                <input type="text" id="cpn_code" placeholder="e.g. WELCOME100"
+                  style="width:100%;padding:8px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:.88rem;outline:none;font-family:monospace;text-transform:uppercase;box-sizing:border-box"
+                  oninput="this.value=this.value.toUpperCase()"/>
+              </div>
+              <div>
+                <label style="font-size:.78rem;font-weight:700;color:#374151;display:block;margin-bottom:5px">Amount (Ks)</label>
+                <input type="number" id="cpn_amount" placeholder="e.g. 1000"
+                  style="width:100%;padding:8px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:.88rem;outline:none;box-sizing:border-box"/>
+              </div>
+              <div>
+                <label style="font-size:.78rem;font-weight:700;color:#374151;display:block;margin-bottom:5px">Max Uses</label>
+                <input type="number" id="cpn_uses" value="1" min="1"
+                  style="width:100%;padding:8px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:.88rem;outline:none;box-sizing:border-box"/>
+              </div>
+              <div>
+                <label style="font-size:.78rem;font-weight:700;color:#374151;display:block;margin-bottom:5px">Note (optional)</label>
+                <input type="text" id="cpn_note" placeholder="e.g. New user promo"
+                  style="width:100%;padding:8px 12px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:.88rem;outline:none;box-sizing:border-box"/>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <button onclick="createCoupon()"
+                style="padding:9px 22px;border:none;border-radius:9px;background:#7C3AED;color:#fff;font-weight:800;cursor:pointer">
+                Create Coupon
+              </button>
+              <span id="cpnMsg" style="font-size:.82rem"></span>
+            </div>
+          </div>
+
+          <!-- Coupon List -->
+          <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.06)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+              <h3 style="margin:0;font-size:1rem;color:#1F2937">📋 All Coupons</h3>
+              <button onclick="loadCoupons()" style="padding:5px 12px;border:none;border-radius:7px;background:#EDE9FE;color:#7C3AED;font-weight:700;cursor:pointer;font-size:.8rem">🔄 Refresh</button>
+            </div>
+            <div id="couponList" style="font-size:.82rem;color:#6B7280">Loading...</div>
+          </div>
+
+        </div>
+      </div><!-- /sec-coupons -->
+
+      <!-- NOTE BOX MANAGEMENT -->
+      <div id="sec-notes" style="display:none;padding:16px">
+        <div class="page-header">
+          <div>
+            <div class="page-title">📝 Note Box</div>
+            <div class="page-subtitle">Add custom notes for each service (shown to users)</div>
+          </div>
+        </div>
+        <div class="content">
+          <!-- Search & Provider Filter -->
+          <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+            <input id="noteSearch" type="text" placeholder="🔍 Search service by ID or name..."
+              oninput="loadServicesForNotes()" style="flex:1;min-width:200px;padding:9px 14px;
+              border:1.5px solid #E5E7EB;border-radius:10px;outline:none;font-size:.88rem"/>
+            <select id="noteProvider" onchange="loadServicesForNotes()"
+              style="padding:9px 14px;border:1.5px solid #E5E7EB;border-radius:10px;
+              outline:none;font-size:.88rem;background:#fff">
+              <option value="">All Providers</option>
+              <option value="secsers">🔵 Provider A</option>
+              <option value="shweboost">🟢 Provider B</option>
+            </select>
+          </div>
+
+          <!-- Service list -->
+          <div id="noteServiceList" style="background:#fff;border-radius:14px;
+            box-shadow:0 2px 8px rgba(0,0,0,.05);overflow:hidden">
+            <div style="padding:30px;text-align:center;color:#9CA3AF">Search a service to add notes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AUDIT LOGS -->
+      <div id="sec-audit" style="display:none">
+        <div class="page-header">
+          <div>
+            <div class="page-title">🛡️ Admin Audit Logs</div>
+            <div class="page-subtitle">Track all sensitive admin actions</div>
+          </div>
+          <button class="refresh-btn" onclick="loadAuditLogs()">⟳ Refresh</button>
+        </div>
+        <div class="content">
+          <div style="margin-bottom:14px">
+            <select id="auditFilter" onchange="loadAuditLogs()"
+              style="padding:9px 14px;border:1.5px solid #E5E7EB;border-radius:10px;
+                outline:none;font-size:.88rem;background:#fff;font-weight:600">
+              <option value="">All Actions</option>
+              <option value="balance_change">Balance Change</option>
+              <option value="user_block">User Block</option>
+              <option value="user_unblock">User Unblock</option>
+              <option value="user_delete">User Delete</option>
+              <option value="password_reset">Password Reset</option>
+              <option value="order_cancel">Order Cancel</option>
+            </select>
+          </div>
+          <div id="auditList" style="background:#fff;border-radius:14px;
+            box-shadow:0 2px 8px rgba(0,0,0,.05);overflow:hidden">
+            <div style="padding:30px;text-align:center;color:#9CA3AF">Loading audit logs...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS & REVENUE -->
+      <div id="sec-settings" style="display:none">
+        <div class="page-header">
+          <div><div class="page-title">⚙️ Settings &amp; Revenue</div>
+          <div class="page-subtitle">Pricing, rates and revenue dashboard</div></div>
+        </div>
+        <div class="content">
+
+          <!-- Revenue Cards -->
+          <div style="background:#fff;border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,0,0,.06)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+              <h3 style="margin:0;font-size:1rem;color:#1F2937">📊 Revenue Dashboard</h3>
+              <button onclick="loadRevenue()" style="padding:6px 14px;border:none;border-radius:8px;background:#7C3AED;color:#fff;font-weight:700;cursor:pointer;font-size:.8rem">🔄 Refresh</button>
+            </div>
+            <div id="revenueCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
+              <p style="color:#9CA3AF;font-size:.85rem">Click Refresh to load stats.</p>
+            </div>
+          </div>
+
+          <!-- Pricing Settings -->
+          <div style="background:#fff;border-radius:16px;padding:20px;margin-bottom:20px;box-shadow:0 2px 10px rgba(0,0,0,.06)">
+            <h3 style="margin:0 0 16px;font-size:1rem;color:#1F2937">💱 Pricing Settings</h3>
+
+            <!-- Provider A Rates -->
+            <div style="border:1.5px solid #EDE9FE;border-radius:12px;padding:14px;margin-bottom:14px">
+              <div style="font-size:.82rem;font-weight:800;color:#7C3AED;margin-bottom:12px">🔵 Provider A</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div>
+                  <label style="font-size:.78rem;font-weight:700;color:#374151;display:block;margin-bottom:6px">MMK Rate (1 USD = ? Ks)</label>
+                  <div style="display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap">
+                    <button onclick="document.getElementById('sec_rate').value=4500;updatePricePreview()" style="padding:4px 10px;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;font-size:.76rem;background:#F9FAFB">4,500</button>
+                    <button onclick="document.getElementById('sec_rate').value=4600;updatePricePreview()" style="padding:4px 10px;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;font-size:.76rem;background:#F9FAFB">4,600</button>
+                    <button onclick="document.getElementById('sec_rate').value=4700;updatePricePreview()" style="padding:4px 10px;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;font-size:.76rem;background:#F9FAFB">4,700</button>
+                  </div>
+                  <input type="number" id="sec_rate" placeholder="e.g. 4500" oninput="updatePricePreview()"
+                    style="width:100%;padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:7px;font-size:.85rem;outline:none;box-sizing:border-box"/>
+                </div>
+                <div>
+                  <label style="font-size:.78rem;font-weight:700;color:#374151;display:block;margin-bottom:6px">Markup (1.2 = 20% profit)</label>
+                  <div style="display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap">
+                    <button onclick="document.getElementById('sec_markup').value=1.1;updatePricePreview()" style="padding:4px 10px;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;font-size:.76rem;background:#F9FAFB">×1.1</button>
+                    <button onclick="document.getElementById('sec_markup').value=1.2;updatePricePreview()" style="padding:4px 10px;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;font-size:.76rem;background:#F9FAFB">×1.2</button>
+                    <button onclick="document.getElementById('sec_markup').value=1.5;updatePricePreview()" style="padding:4px 10px;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;font-size:.76rem;background:#F9FAFB">×1.5</button>
+                  </div>
+                  <input type="number" id="sec_markup" placeholder="e.g. 1.2" step="0.01" min="1" oninput="updatePricePreview()"
+                    style="width:100%;padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:7px;font-size:.85rem;outline:none;box-sizing:border-box"/>
+                </div>
+              </div>
+              <div style="margin-top:8px;font-size:.78rem;color:#6B7280">
+                💡 Preview: $0.1 → <strong id="secPreview">—</strong> Ks (per 1,000)
+              </div>
+            </div>
+
+            <!-- Provider B Rates -->
+            <div style="border:1.5px solid #D1FAE5;border-radius:12px;padding:14px;margin-bottom:14px">
+              <div style="font-size:.82rem;font-weight:800;color:#059669;margin-bottom:12px">🟢 Provider B</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div>
+                  <label style="font-size:.78rem;font-weight:700;color:#374151;display:block;margin-bottom:6px">MMK Rate (1 USD = ? Ks)</label>
+                  <div style="display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap">
+                    <button onclick="document.getElementById('sb_rate').value=4500;updatePricePreview()" style="padding:4px 10px;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;font-size:.76rem;background:#F9FAFB">4,500</button>
+                    <button onclick="document.getElementById('sb_rate').value=4600;updatePricePreview()" style="padding:4px 10px;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;font-size:.76rem;background:#F9FAFB">4,600</button>
+                    <button onclick="document.getElementById('sb_rate').value=4700;updatePricePreview()" style="padding:4px 10px;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;font-size:.76rem;background:#F9FAFB">4,700</button>
+                  </div>
+                  <input type="number" id="sb_rate" placeholder="e.g. 4500" oninput="updatePricePreview()"
+                    style="width:100%;padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:7px;font-size:.85rem;outline:none;box-sizing:border-box"/>
+                </div>
+                <div>
+                  <label style="font-size:.78rem;font-weight:700;color:#374151;display:block;margin-bottom:6px">Markup (1.2 = 20% profit)</label>
+                  <div style="display:flex;gap:5px;margin-bottom:6px;flex-wrap:wrap">
+                    <button onclick="document.getElementById('sb_markup').value=1.1;updatePricePreview()" style="padding:4px 10px;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;font-size:.76rem;background:#F9FAFB">×1.1</button>
+                    <button onclick="document.getElementById('sb_markup').value=1.2;updatePricePreview()" style="padding:4px 10px;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;font-size:.76rem;background:#F9FAFB">×1.2</button>
+                    <button onclick="document.getElementById('sb_markup').value=1.5;updatePricePreview()" style="padding:4px 10px;border:1.5px solid #E5E7EB;border-radius:6px;cursor:pointer;font-size:.76rem;background:#F9FAFB">×1.5</button>
+                  </div>
+                  <input type="number" id="sb_markup" placeholder="e.g. 1.2" step="0.01" min="1" oninput="updatePricePreview()"
+                    style="width:100%;padding:7px 10px;border:1.5px solid #E5E7EB;border-radius:7px;font-size:.85rem;outline:none;box-sizing:border-box"/>
+                </div>
+              </div>
+              <div style="margin-top:8px;font-size:.78rem;color:#6B7280">
+                💡 Preview: $0.1 → <strong id="sbPreview">—</strong> Ks (per 1,000)
+              </div>
+            </div>
+
+            <button onclick="saveSettings()" style="padding:10px 24px;border:none;border-radius:10px;background:#7C3AED;color:#fff;font-weight:800;cursor:pointer;font-size:.9rem">
+              💾 Save Pricing Settings
+            </button>
+            <span id="settingsMsg" style="margin-left:12px;font-size:.82rem"></span>
+          </div>
+
+          <!-- Below-cost check -->
+          <div style="background:#fff;border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.06)">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+              <h3 style="margin:0;font-size:1rem;color:#1F2937">⚠️ Below-Cost Services</h3>
+              <button onclick="checkBelowCost()" style="padding:6px 14px;border:none;border-radius:8px;background:#EF4444;color:#fff;font-weight:700;cursor:pointer;font-size:.8rem">🔍 Check</button>
+            </div>
+            <div id="belowCostList" style="font-size:.82rem;color:#6B7280">
+              Click "Check" to find services where your price may be below cost.
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /sec-settings -->
+
+
+    </main>
+  </div>
+</div>
+
+<!-- User Detail Modal -->
+<div class="modal-overlay hidden" id="userModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="modalUserName">User Detail</div>
+      <button class="modal-close" onclick="closeUserModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Image Viewer -->
+<div class="img-viewer hidden" id="imgViewer" onclick="closeImg()">
+  <button class="img-viewer-close" onclick="closeImg()">✕</button>
+  <img id="viewerImg" src="" alt="Screenshot" />
+</div>
+
+<script>
+/* ── Config ────────────────────────────────────────── */
+const API = (typeof CONFIG !== 'undefined' && CONFIG.API_URL) ? CONFIG.API_URL : '';
+
+// Auth via HttpOnly cookie (smm_token) — no localStorage token needed
+let currentFRStatus = 'Pending';
+
+/* ── API helper ─────────────────────────────────────── */
+async function api(path, method='GET', body=null) {
+  const opts = {
+    method,
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' }
+  };
+  // iOS Safari fallback: cookies sometimes fail in cross-origin
+  try {
+    const fb = sessionStorage.getItem('smm_token_fallback');
+    if (fb) opts.headers['Authorization'] = 'Bearer ' + fb;
+  } catch(_) {}
+  if (body) opts.body = JSON.stringify(body);
+
+  let r;
+  try {
+    r = await fetch(API + path, opts);
+  } catch(e) {
+    throw new Error('Cannot reach server. Check backend URL in config.js');
+  }
+
+  // Guard against non-JSON responses (HTML error pages)
+  const contentType = r.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const text = await r.text();
+    throw new Error('Server returned non-JSON response (HTTP ' + r.status + '). Check backend URL.');
+  }
+
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.message || 'API error ' + r.status);
+  return d;
+}
+
+/* ── Auth ───────────────────────────────────────────── */
+async function doLogin() {
+  const email    = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errEl    = document.getElementById('loginErr');
+  const btn      = document.getElementById('loginBtn');
+  errEl.className = 'login-err';
+  if (!email || !password) { errEl.className='login-err show'; errEl.textContent='Email and password required'; return; }
+  btn.disabled = true; btn.textContent = 'Logging in...';
+  try {
+    // Use credentials:'include' so HttpOnly cookie is set by server
+    const resp = await fetch(API + '/api/auth/login', {
+      method:      'POST',
+      credentials: 'include',
+      headers:     { 'Content-Type': 'application/json' },
+      body:        JSON.stringify({ email, password }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.message || 'Login failed');
+    if (!data.user?.isAdmin) throw new Error('Admin access required. Contact support.');
+    // iOS Safari fallback: store token for later
+    if (data.token) {
+      try { sessionStorage.setItem('smm_token_fallback', data.token); } catch(_) {}
+    }
+    document.getElementById('adminEmail').textContent = data.user.email || email;
+    showDashboard();
+  } catch(e) {
+    errEl.className = 'login-err show';
+    errEl.textContent = e.message;
+  } finally { btn.disabled=false; btn.textContent='Login'; }
+}
+
+async function doLogout() {
+  try { await api('/api/auth/logout', 'POST'); } catch(_) {}
+  localStorage.removeItem('smm_user');
+  document.getElementById('adminScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = '';
+  document.getElementById('loginPass').value = '';
+}
+
+/* ── Show/hide screens ──────────────────────────────── */
+async function showDashboard() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminScreen').style.display = '';
+  try {
+    const me = await api('/api/admin/me');
+    document.getElementById('adminEmail').textContent = me.email;
+  } catch(e) { doLogout(); return; }
+  loadDashboard();
+}
+
+function showSection(sec) {
+  ['dashboard','fundrequests','users','orders','services','sbservices','coupons','notes','audit','settings'].forEach(s => {
+    const secEl = document.getElementById('sec-'+s);
+    if (secEl) secEl.style.display = s===sec ? '' : 'none';
+    const btn = document.getElementById('sb-'+s);
+    if(btn) btn.className = 'sb-item' + (s===sec?' active':'');
+  });
+  if(sec==='fundrequests') loadFundRequests('Pending');
+  if(sec==='users')        loadUsers();
+  if(sec==='services')     loadServiceOverrides();
+  if(sec==='dashboard')    loadDashboard();
+  if(sec==='settings')     loadSettingsSection();
+  if(sec==='coupons')      loadCoupons();
+  if(sec==='notes')        loadServicesForNotes();
+  if(sec==='orders')       loadAdminOrders();
+  if(sec==='audit')        loadAuditLogs();
+  if(sec==='sbservices')   { loadSBServices(); loadSBCategoryNames(); }
+}
+
+/* ── Dashboard stats ─────────────────────────────────── */
+let _charts = {};
+
+async function loadDashboard() {
+  try {
+    const [users, pending, approved, allReqs, revenue, ordersData] = await Promise.all([
+      api('/api/admin/users'),
+      api('/api/admin/fund-requests?status=Pending'),
+      api('/api/admin/fund-requests?status=Approved'),
+      api('/api/admin/fund-requests'),
+      api('/api/admin/revenue').catch(()=>null),
+      api('/api/admin/orders-stats').catch(()=>null),
+    ]);
+    document.getElementById('stat-users').textContent    = users.length;
+    document.getElementById('stat-pending').textContent  = pending.length;
+    document.getElementById('stat-approved').textContent = approved.length;
+    document.getElementById('stat-total').textContent    = allReqs.length;
+    document.getElementById('cnt-pending').textContent   = pending.length;
+    document.getElementById('cnt-approved').textContent  = approved.length;
+
+    // ── Always set metric cards (don't depend on Chart.js) ──
+    const sevenDaysAgo = Date.now() - 7*24*60*60*1000;
+    const active = users.filter(u => new Date(u.createdAt).getTime() > sevenDaysAgo).length;
+    document.getElementById('metric-active').textContent = active;
+
+    if (ordersData) {
+      const total = ordersData.total || 0;
+      const done  = ordersData.completed || 0;
+      document.getElementById('metric-rate').textContent =
+        total ? ((done/total)*100).toFixed(1) + '%' : '0%';
+      document.getElementById('metric-canceled').textContent = ordersData.canceled || 0;
+      document.getElementById('metric-avg').textContent =
+        ordersData.avgValue ? Number(ordersData.avgValue).toLocaleString() : '0';
+    } else {
+      document.getElementById('metric-rate').textContent     = '0%';
+      document.getElementById('metric-canceled').textContent = '0';
+      document.getElementById('metric-avg').textContent      = '0';
+    }
+
+    // ── Chart.js — render only if loaded ──
+    if (typeof Chart === 'undefined') {
+      console.warn('Chart.js not loaded — skipping charts');
+      ['chartStatus','chartProvider','chartDaily'].forEach(id => {
+        const c = document.getElementById(id);
+        if (c && c.parentElement) c.parentElement.innerHTML +=
+          '<div style="text-align:center;padding:60px;color:#9CA3AF;font-weight:600">Charts unavailable</div>';
+      });
+      return;
+    }
+
+    if (ordersData) {
+      // Completion rate
+      const total = ordersData.total || 0;
+      const done  = ordersData.completed || 0;
+      document.getElementById('metric-rate').textContent =
+        total ? ((done/total)*100).toFixed(1) + '%' : '0%';
+      document.getElementById('metric-canceled').textContent = ordersData.canceled || 0;
+      document.getElementById('metric-avg').textContent =
+        ordersData.avgValue ? Number(ordersData.avgValue).toLocaleString() : '0';
+
+      // ── Chart 1: Orders by Status ──
+      const statusLabels = Object.keys(ordersData.byStatus || {});
+      const statusVals   = Object.values(ordersData.byStatus || {});
+      renderChart('chartStatus', 'doughnut', {
+        labels: statusLabels,
+        datasets: [{
+          data: statusVals,
+          backgroundColor: ['#10B981','#3B82F6','#F59E0B','#7C3AED','#EF4444','#94A3B8','#06B6D4'],
+          borderWidth: 0,
+        }],
+      });
+
+      // ── Chart 3: Daily Orders ──
+      renderChart('chartDaily', 'line', {
+        labels: (ordersData.daily || []).map(d => d.date),
+        datasets: [{
+          label: 'Orders',
+          data: (ordersData.daily || []).map(d => d.count),
+          borderColor: '#7C3AED',
+          backgroundColor: 'rgba(124,58,237,0.1)',
+          fill: true,
+          tension: 0.35,
+          borderWidth: 2,
+        }],
+      });
+    }
+
+    if (revenue) {
+      // ── Chart 2: Revenue by Provider ──
+      renderChart('chartProvider', 'pie', {
+        labels: ['🔵 Provider A', '🟢 Provider B'],
+        datasets: [{
+          data: [revenue.secsers_revenue||0, revenue.shwebost_revenue||0],
+          backgroundColor: ['#3B82F6','#10B981'],
+          borderWidth: 0,
+        }],
+      });
+    }
+  } catch(e) { console.error('Dashboard err:', e.message); }
+}
+
+function renderChart(id, type, data) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return;
+  if (_charts[id]) _charts[id].destroy();
+
+  // Empty data check
+  const hasData = data.datasets && data.datasets.some(ds =>
+    (ds.data || []).some(v => Number(v) > 0));
+  if (!hasData) {
+    const parent = ctx.parentElement;
+    if (parent && !parent.querySelector('.chart-empty')) {
+      const msg = document.createElement('div');
+      msg.className = 'chart-empty';
+      msg.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9CA3AF;font-weight:600;font-size:.9rem;pointer-events:none';
+      msg.textContent = 'No data yet';
+      parent.appendChild(msg);
+    }
+    return;
+  }
+  // Clear any existing "No data" placeholder
+  const placeholder = ctx.parentElement?.querySelector('.chart-empty');
+  if (placeholder) placeholder.remove();
+
+  _charts[id] = new Chart(ctx, {
+    type, data,
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11, weight: 600 } } },
+      },
+      scales: type === 'line' ? {
+        y: { beginAtZero: true, ticks: { precision: 0 } },
+      } : undefined,
+    },
+  });
+}
+
+/* ── Fund Requests ───────────────────────────────────── */
+async function loadFundRequests(status='Pending') {
+  currentFRStatus = status;
+  ['Pending','Approved','Rejected'].forEach(s => {
+    const btn = document.getElementById('fr-'+s.toLowerCase());
+    if(btn) btn.className = 'filter-btn' + (s===status?' active':'');
+  });
+  const listEl = document.getElementById('frList');
+  listEl.innerHTML = '<div class="loading">⏳ Loading...</div>';
+  try {
+    const list = await api('/api/admin/fund-requests?status=' + status);
+    if(!list.length) {
+      listEl.innerHTML = `<div class="empty"><svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg><p>No ${status.toLowerCase()} requests</p></div>`;
+      return;
+    }
+    listEl.innerHTML = list.map(r => buildFRCard(r)).join('');
+  } catch(e) {
+    listEl.innerHTML = `<div class="loading" style="color:#DC2626">Error: ${e.message}</div>`;
+  }
+}
+
+function buildFRCard(r) {
+  const u = r.userId || {};
+  const isPending = r.status === 'Pending';
+  const badge = { Pending:'⏳ Pending', Approved:'✅ Approved', Rejected:'❌ Rejected' }[r.status];
+  const badgeCls = { Pending:'badge-pending', Approved:'badge-approved', Rejected:'badge-rejected' }[r.status];
+  const date = new Date(r.createdAt).toLocaleString();
+
+  const actions = isPending ? `
+    <div class="action-area" id="act-${r._id}">
+      <div class="action-row">
+        <input type="number" class="amount-inp" id="amt-${r._id}" placeholder="Credit amount (Ks)" min="1" value="${r.amount||''}" />
+      </div>
+      <textarea class="note-inp" id="note-${r._id}" rows="2" placeholder="Admin notes (optional)"></textarea>
+      <div class="btn-row">
+        <button class="btn-approve" id="abtn-${r._id}" onclick="approveReq('${r._id}')">✅ Approve</button>
+        <button class="btn-reject"  id="rbtn-${r._id}" onclick="rejectReq('${r._id}')">❌ Reject</button>
+      </div>
+    </div>` : r.adminNotes ? `<div class="req-note">📝 ${r.adminNotes}</div>` : '';
+
+  return `<div class="req-card" id="card-${r._id}">
+    <div class="req-card-top">
+      <div class="req-user">
+        <div class="req-avatar"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg></div>
+        <div>
+          <div class="req-name">${u.name||'Unknown'}</div>
+          <div class="req-email">${u.email||''}</div>
+        </div>
+      </div>
+      <div class="badge ${badgeCls}">${badge}</div>
+    </div>
+    <div class="req-info-grid">
+      <div class="req-info-box"><div class="req-info-label">Transaction ID</div><div class="req-info-val">${r.transactionId||'—'}</div></div>
+      <div class="req-info-box"><div class="req-info-label">Amount Requested</div><div class="req-info-val">${r.amount?r.amount.toLocaleString()+' Ks':'—'}</div></div>
+      <div class="req-info-box"><div class="req-info-label">Current Balance</div><div class="req-info-val">${(u.balance||0).toLocaleString()} Ks</div></div>
+    </div>
+    ${r.screenshotUrl ? `<img class="req-screenshot" src="${r.screenshotUrl}" onclick="viewImg('${r.screenshotUrl}')" loading="lazy" />` : ''}
+    <div class="req-date">🕐 ${date}</div>
+    ${actions}
+  </div>`;
+}
+
+async function approveReq(id) {
+  const amount = parseInt(document.getElementById('amt-'+id)?.value) || 0;
+  const notes  = document.getElementById('note-'+id)?.value.trim() || '';
+  if(!amount||amount<1) { alert('Credit amount (Ks) ထည့်ပေးပါ'); return; }
+  const abtn = document.getElementById('abtn-'+id);
+  const rbtn = document.getElementById('rbtn-'+id);
+  abtn.disabled=rbtn.disabled=true;
+  abtn.textContent='Approving...';
+  try {
+    const res = await api('/api/admin/fund-requests/'+id+'/approve','POST',{amount,adminNotes:notes});
+    document.getElementById('act-'+id).outerHTML =
+      `<div class="action-done approved">✅ ${res.message}</div>`;
+    document.getElementById('card-'+id).style.borderColor='#10B981';
+    loadDashboard();
+  } catch(e) {
+    alert('Error: '+e.message);
+    abtn.disabled=rbtn.disabled=false;
+    abtn.textContent='✅ Approve';
+  }
+}
+
+async function rejectReq(id) {
+  const noteEl = document.getElementById('note-'+id);
+  if(noteEl) noteEl.classList.add('show');
+  if(!confirm('This request ကို ပယ်ချမည်လား?')) { if(noteEl)noteEl.classList.remove('show'); return; }
+  const notes = noteEl?.value.trim() || 'Rejected by admin';
+  const abtn  = document.getElementById('abtn-'+id);
+  const rbtn  = document.getElementById('rbtn-'+id);
+  abtn.disabled=rbtn.disabled=true;
+  rbtn.textContent='Rejecting...';
+  try {
+    await api('/api/admin/fund-requests/'+id+'/reject','POST',{adminNotes:notes});
+    document.getElementById('act-'+id).outerHTML =
+      `<div class="action-done rejected">❌ Request Rejected</div>`;
+    document.getElementById('card-'+id).style.borderColor='#EF4444';
+  } catch(e) {
+    alert('Error: '+e.message);
+    abtn.disabled=rbtn.disabled=false;
+    rbtn.textContent='❌ Reject';
+  }
+}
+
+/* ── Users ───────────────────────────────────────────── */
+let _userSearchTimer = null;
+function onUserSearch() {
+  clearTimeout(_userSearchTimer);
+  _userSearchTimer = setTimeout(loadUsers, 300);
+}
+
+async function loadUsers() {
+  const tbody = document.getElementById('usersBody');
+  const search = document.getElementById('userSearchInp')?.value.trim() || '';
+  tbody.innerHTML = '<tr><td colspan="5" class="loading">Loading users...</td></tr>';
+  try {
+    const users = await api('/api/admin/users?search=' + encodeURIComponent(search));
+    if(!users.length) { tbody.innerHTML='<tr><td colspan="5" class="loading">No users found</td></tr>'; return; }
+    tbody.innerHTML = users.map(u => `
+      <tr onclick="viewUser('${u._id}')" style="${u.blocked?'background:#FEF2F2':''}">
+        <td><div class="user-cell">
+          <div class="user-dot" style="${u.blocked?'background:#FEE2E2':''}"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg></div>
+          <div><div class="user-name-cell">${sanitizeHTML(u.name || '')}${u.isAdmin?'<span class="admin-chip">Admin</span>':''}${u.blocked?'<span style="margin-left:6px;padding:2px 7px;background:#FEE2E2;color:#991B1B;border-radius:8px;font-size:.7rem;font-weight:800">BLOCKED</span>':''}</div><div class="user-email-cell">${sanitizeHTML(u.email || '')}</div></div>
+        </div></td>
+        <td><span class="balance-chip">${(u.balance||0).toLocaleString()} Ks</span></td>
+        <td>${u.totalOrders||0}</td>
+        <td>${new Date(u.createdAt).toLocaleDateString()}</td>
+        <td><button class="view-btn" onclick="event.stopPropagation();viewUser('${u._id}')">View</button></td>
+      </tr>`).join('');
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="5" class="loading" style="color:#DC2626">Error: ${e.message}</td></tr>`;
+  }
+}
+
+async function viewUser(id) {
+  const modal   = document.getElementById('userModal');
+  const body    = document.getElementById('modalBody');
+  const title   = document.getElementById('modalUserName');
+  modal.className = 'modal-overlay';
+  body.innerHTML  = '<div class="loading">⏳ Loading...</div>';
+  try {
+    const { user, fundRequests, orders } = await api('/api/admin/users/'+id);
+    title.textContent = user.name + (user.isAdmin?' (Admin)':'');
+    const frHtml = fundRequests.length
+      ? fundRequests.map(r=>`
+          <div class="mini-req">
+            ${r.screenshotUrl?`<img class="mini-req-img" src="${r.screenshotUrl}" onclick="viewImg('${r.screenshotUrl}')" />`:''}
+            <div class="mini-req-info">
+              <div class="mini-req-txn">Txn: ${r.transactionId}</div>
+              <div class="mini-req-amt">${r.amount?r.amount.toLocaleString()+' Ks':'—'} · <span class="badge ${r.status==='Approved'?'badge-approved':r.status==='Rejected'?'badge-rejected':'badge-pending'}">${r.status}</span></div>
+              <div class="mini-req-date">${new Date(r.createdAt).toLocaleDateString()}</div>
+            </div>
+          </div>`).join('')
+      : '<div style="color:#9CA3AF;font-size:.85rem">No deposit requests</div>';
+
+    body.innerHTML = `
+      <div class="user-stat-row">
+        <div class="user-stat-box"><div class="user-stat-val">${(user.balance||0).toLocaleString()} Ks</div><div class="user-stat-lbl">Balance</div></div>
+        <div class="user-stat-box"><div class="user-stat-val">${user.totalOrders||0}</div><div class="user-stat-lbl">Orders</div></div>
+        <div class="user-stat-box"><div class="user-stat-val">${(user.balanceSpent||0).toLocaleString()} Ks</div><div class="user-stat-lbl">Total Spent</div></div>
+      </div>
+      <div style="font-size:.82rem;color:#6B7280;margin-bottom:14px">📧 ${sanitizeHTML(user.email || '')} · Joined ${new Date(user.createdAt).toLocaleDateString()}</div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Manual Balance Adjustment</div>
+        <div class="balance-edit-row">
+          <input type="number" class="bal-inp" id="balInp-${user._id}" value="${user.balance||0}" min="0" />
+          <button class="bal-save-btn" onclick="saveBalance('${user._id}')">💾 Save</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">🔐 Reset Password</div>
+        <div style="display:flex;gap:8px;align-items:stretch">
+          <input type="text" id="pwInp-${user._id}" placeholder="New password (min 6 chars)"
+            style="flex:1;padding:9px 12px;border:1.5px solid #E5E7EB;border-radius:9px;font-size:.85rem;outline:none"/>
+          <button onclick="resetUserPassword('${user._id}')"
+            style="padding:9px 16px;border:none;border-radius:9px;background:#F59E0B;color:#fff;font-weight:800;cursor:pointer;font-size:.82rem;white-space:nowrap">
+            🔑 Reset
+          </button>
+        </div>
+        <div style="margin-top:6px;font-size:.74rem;color:#9CA3AF">
+          Passwords are hashed (one-way) — original cannot be retrieved.
+          Set a new password and notify the user.
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">⚠️ Danger Zone</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${user.blocked
+            ? `<button onclick="unblockUser('${user._id}')"
+                style="flex:1;padding:10px;border:none;border-radius:9px;background:#10B981;color:#fff;font-weight:800;cursor:pointer;font-size:.85rem">
+                ✓ Unblock User
+              </button>`
+            : `<button onclick="blockUser('${user._id}')"
+                style="flex:1;padding:10px;border:1.5px solid #F59E0B;border-radius:9px;background:#FFFBEB;color:#92400E;font-weight:800;cursor:pointer;font-size:.85rem">
+                🚫 Block User
+              </button>`}
+          ${!user.isAdmin ? `<button onclick="deleteUser('${user._id}', '${sanitizeHTML(user.email||'')}')"
+            style="flex:1;padding:10px;border:1.5px solid #EF4444;border-radius:9px;background:#FEF2F2;color:#991B1B;font-weight:800;cursor:pointer;font-size:.85rem">
+            🗑 Delete Forever
+          </button>` : ''}
+        </div>
+        ${user.blocked ? `<div style="margin-top:8px;font-size:.78rem;color:#991B1B;background:#FEF2F2;padding:7px 10px;border-radius:8px">
+          🚫 Blocked on ${new Date(user.blockedAt).toLocaleString()}${user.blockReason?' — '+sanitizeHTML(user.blockReason):''}
+        </div>` : ''}
+        <div style="margin-top:6px;font-size:.74rem;color:#9CA3AF">
+          <strong>Block:</strong> Account + IP + phone + email cannot access site anymore.<br>
+          <strong>Delete:</strong> Account and all data permanently erased.
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-section-title">Deposit Requests (${fundRequests.length})</div>
+        ${frHtml}
+      </div>`;
+  } catch(e) {
+    body.innerHTML = `<div class="loading" style="color:#DC2626">Error: ${e.message}</div>`;
+  }
+}
+
+async function resetUserPassword(userId) {
+  const pw = document.getElementById('pwInp-'+userId)?.value || '';
+  if (pw.length < 6) { alert('Password must be at least 6 characters'); return; }
+  if (!confirm('Reset this user\'s password?')) return;
+  try {
+    await api(`/api/admin/users/${userId}/reset-password`, 'POST', { newPassword: pw });
+    alert('✅ Password reset successfully. New password: ' + pw);
+    document.getElementById('pwInp-'+userId).value = '';
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+async function blockUser(userId) {
+  const reason = prompt('Reason for blocking (optional):') || '';
+  if (!confirm('Block this user? Their account, IP, phone, and email will be blocked from accessing the site.')) return;
+  try {
+    await api(`/api/admin/users/${userId}/block`, 'POST', { reason });
+    alert('✅ User blocked');
+    viewUser(userId);  // refresh modal
+    loadUsers();
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+async function unblockUser(userId) {
+  if (!confirm('Unblock this user?')) return;
+  try {
+    await api(`/api/admin/users/${userId}/unblock`, 'POST', {});
+    alert('✅ User unblocked');
+    viewUser(userId);
+    loadUsers();
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+async function deleteUser(userId, email) {
+  const confirmText = 'DELETE ' + email;
+  const input = prompt(`⚠️ This will PERMANENTLY delete the account and all data.\n\nType "${confirmText}" to confirm:`);
+  if (input !== confirmText) {
+    if (input !== null) alert('Confirmation text did not match. Deletion cancelled.');
+    return;
+  }
+  try {
+    await api(`/api/admin/users/${userId}`, 'DELETE');
+    alert('✅ User permanently deleted');
+    closeModal();
+    loadUsers();
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+async function saveBalance(userId) {
+  const val = parseInt(document.getElementById('balInp-'+userId)?.value);
+  if(isNaN(val)||val<0){ alert('Valid balance required'); return; }
+  try {
+    const res = await api('/api/admin/users/'+userId+'/balance','PATCH',{balance:val});
+    alert('✅ Balance updated: '+res.balance.toLocaleString()+' Ks');
+    loadUsers();
+  } catch(e) { alert('Error: '+e.message); }
+}
+
+function closeUserModal() {
+  document.getElementById('userModal').className='modal-overlay hidden';
+}
+
+/* ── Image viewer ─────────────────────────────────────── */
+function viewImg(url) {
+  document.getElementById('viewerImg').src = url;
+  document.getElementById('imgViewer').className = 'img-viewer';
+}
+function closeImg() {
+  document.getElementById('imgViewer').className = 'img-viewer hidden';
+}
+
+/* ── Init ─────────────────────────────────────────────── */
+window.onload = async () => {
+  if(adminToken) {
+    try {
+      const me = await api('/api/admin/me');
+      document.getElementById('adminEmail').textContent = me.email;
+      showDashboard();
+    } catch(e) {
+      adminToken='';
+      try { await adminApiCall('/api/auth/logout', 'POST'); } catch(_) {}
+    localStorage.removeItem('smm_user');
+    }
+  }
+};
+
+
+/* ── Services Admin JS ──────────────────────────────────*/
+let svcPage = 1;
+let _filterMode = 'all';
+let _customCats = {};
+let _hiddenCats = new Set();  // set of hidden category names (lowercase)
+let _allCats    = [];
+
+
+async function resyncServices() {
+  if (!confirm('ServiceCache အားလုံး ဖျက်ပြီး Provider A API ကနေ ပြန် sync လုပ်မည်လား?\n\nJAP ရဲ့ services အားလုံး ပြောင်းသွားမည်။')) return;
+  const btn = event.target;
+  btn.disabled = true; btn.textContent = '⏳ Clearing...';
+  try {
+    const data = await api('/api/admin/resync-services', 'POST');
+    alert('✅ ' + data.message);
+    btn.textContent = '✅ Done!';
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = '🔄 JAP ဖျက် / Provider A ပြန် Sync';
+      loadSvcCache();
+    }, 3000);
+  } catch(e) {
+    alert('❌ ' + e.message);
+    btn.disabled = false;
+    btn.textContent = '🔄 JAP ဖျက် / Provider A ပြန် Sync';
+  }
+}
+async function loadServiceOverrides() {
+  // Show loading state
+  const catEl = document.getElementById('catList');
+  const catMsg = document.getElementById('catMsg');
+  if (catEl) catEl.innerHTML = '<div style="padding:16px;color:#9CA3AF;font-size:.85rem">Loading categories...</div>';
+
+  try {
+    const s = await api('/api/admin/filter-settings');
+    _filterMode = s.mode || 'all';
+    _customCats = s.customCategories || {};
+    _hiddenCats = new Set((s.hiddenCategories || []).map(c => c.toLowerCase()));
+    _allCats    = Array.isArray(s.categories) ? s.categories : [];
+
+    applyModeUI(_filterMode);
+
+    if (_allCats.length === 0) {
+      if (catEl) catEl.innerHTML = '<div style="padding:14px;color:#F59E0B;font-size:.82rem;font-weight:700">' +
+        '⚠️ Categories မရှိသေး — Services Sync ပြုလုပ်ပြီးမှ categories ပေါ်မည်<br>' +
+        '<button onclick="loadServiceOverrides()" style="margin-top:8px;padding:6px 12px;' +
+        'border:none;border-radius:8px;background:#7C3AED;color:#fff;cursor:pointer;font-size:.8rem">🔄 Reload</button>' +
+        '</div>';
+    } else {
+      renderCategoryList();
+    }
+
+    // Category filter dropdown
+    const sel = document.getElementById('svcCatFilter');
+    if (sel) {
+      sel.innerHTML = '<option value="">All Categories</option>' +
+        _allCats.map(c => `<option value="${sanitizeHTML(c)}">${sanitizeHTML(_customCats[c]||c)}</option>`).join('');
+    }
+  } catch(e) {
+    console.error('Settings load:', e.message);
+    if (catEl) catEl.innerHTML = `<div style="padding:14px;color:#EF4444;font-size:.82rem;font-weight:700">
+      ❌ Settings ဆွဲမရပါ: ${sanitizeHTML(e.message)}<br>
+      <button onclick="loadServiceOverrides()" style="margin-top:8px;padding:6px 12px;
+      border:none;border-radius:8px;background:#EF4444;color:#fff;cursor:pointer;font-size:.8rem">Retry</button>
+      </div>`;
+  }
+  loadSvcCache();
+}
+
+function applyModeUI(mode) {
+  ['all','whitelist','blacklist'].forEach(m => {
+    const lbl = document.getElementById('mode-'+m+'-lbl');
+    if (!lbl) return;
+    lbl.style.borderColor = (mode===m) ? '#7C3AED' : '#E5E7EB';
+    lbl.style.background  = (mode===m) ? '#F5F3FF' : '#fff';
+  });
+  document.querySelectorAll('input[name="filterMode"]').forEach(r => {
+    if (r.value === mode) r.checked = true;
+  });
+  const desc = {
+    all:       '🌐 Services အားလုံး users မြင်မည်',
+    whitelist: '✅ Whitelist ထည့်ထားသော services ကိုသာ users မြင်မည်',
+    blacklist: '❌ Blacklist ထည့်ထားသော services များကိုသာ users မမြင်ရ — ကျန်အားလုံး မြင်မည်',
+  };
+  const el = document.getElementById('modeDesc');
+  if (el) el.textContent = desc[mode] || '';
+}
+
+async function setMode(mode) {
+  _filterMode = mode;
+  applyModeUI(mode);
+  const msgEl = document.getElementById('modeMsg');
+  msgEl.style.color = '#6B7280'; msgEl.textContent = 'Saving...';
+  try {
+    await api('/api/admin/filter-settings', 'PUT', { mode });
+    msgEl.style.color = '#16A34A'; msgEl.textContent = '✅ Mode saved!';
+    setTimeout(() => { msgEl.textContent = ''; }, 2000);
+  } catch(e) { msgEl.style.color='#EF4444'; msgEl.textContent = e.message; }
+}
+
+function renderCategoryList() {
+  const el = document.getElementById('catList');
+  if (!el) return;
+  if (!_allCats.length) {
+    el.innerHTML = '<div style="padding:14px;color:#9CA3AF;font-size:.82rem">Categories မရှိသေး</div>';
+    return;
+  }
+  el.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:.82rem">
+    <thead><tr style="background:#F9FAFB;border-bottom:1.5px solid #E5E7EB">
+      <th style="padding:8px 12px;text-align:left;font-weight:800;color:#374151;width:40px">👁</th>
+      <th style="padding:8px 12px;text-align:left;font-weight:800;color:#374151">Original Name</th>
+      <th style="padding:8px 12px;text-align:left;font-weight:800;color:#374151">Custom Name</th>
+    </tr></thead>
+    <tbody>` +
+    _allCats.map(c => {
+      const hidden = _hiddenCats.has(c.toLowerCase());
+      const custom = sanitizeHTML(_customCats[c] || '');
+      const orig   = sanitizeHTML(c);
+      return `<tr style="border-bottom:1px solid #F3F4F6;${hidden ? 'opacity:.5;' : ''}" id="crow-${orig}">
+        <td style="padding:8px 12px;text-align:center">
+          <label style="position:relative;display:inline-block;width:36px;height:20px;cursor:pointer">
+            <input type="checkbox" data-cat="${orig}" ${hidden ? '' : 'checked'}
+              onchange="toggleCategory('${orig}',this.checked)"
+              style="opacity:0;width:0;height:0;position:absolute"/>
+            <span style="position:absolute;inset:0;background:${hidden ? '#D1D5DB' : '#10B981'};
+              border-radius:10px;transition:.2s">
+              <span style="position:absolute;top:2px;left:${hidden ? '2px' : '18px'};
+                width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s"></span>
+            </span>
+          </label>
+        </td>
+        <td style="padding:8px 12px;color:#374151;font-size:.82rem">${orig}</td>
+        <td style="padding:8px 12px">
+          <input type="text" data-orig="${orig}" value="${custom}"
+            placeholder="Custom name..."
+            style="width:100%;padding:6px 9px;border:1.5px solid #E5E7EB;border-radius:8px;font-size:.8rem;outline:none"/>
+        </td>
+      </tr>`;
+    }).join('') +
+    '</tbody></table>';
+}
+
+function toggleCategory(catName, visible) {
+  const key = catName.toLowerCase();
+  if (visible) {
+    _hiddenCats.delete(key);
+  } else {
+    _hiddenCats.add(key);
+  }
+  renderCategoryList();  // re-render to show opacity change
+}
+
+async function saveCategoryNames() {
+  const inputs = document.querySelectorAll('#catList input[data-orig]');
+  const cats = {};
+  inputs.forEach(inp => {
+    const orig = inp.getAttribute('data-orig');
+    const val  = inp.value.trim();
+    if (val) cats[orig] = val;
+  });
+  const msgEl = document.getElementById('catMsg');
+  msgEl.style.color='#6B7280'; msgEl.textContent='Saving...';
+  try {
+    await api('/api/admin/filter-settings', 'PUT', {
+      customCategories: cats,
+      hiddenCategories: Array.from(_hiddenCats),
+    });
+    _customCats = cats;
+    msgEl.style.color='#16A34A'; msgEl.textContent='✅ Saved!';
+    setTimeout(() => { msgEl.textContent=''; }, 2000);
+  } catch(e) { msgEl.style.color='#EF4444'; msgEl.textContent=e.message; }
+}
+
+async function loadSvcCache() {
+  const tbody = document.getElementById('svcTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="10" style="padding:20px;text-align:center;color:#9CA3AF">Loading...</td></tr>';
+  const q   = document.getElementById('svcSearch')?.value.trim() || '';
+  const cat = document.getElementById('svcCatFilter')?.value     || '';
+  try {
+    const data = await api(`/api/admin/services-cache?page=${svcPage}&limit=30&q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}`);
+    const svcs = data.services || [];
+
+    document.getElementById('svcPageInfo').textContent =
+      `${data.total} services | Page ${data.page}/${data.pages}`;
+    document.getElementById('svcPrev').disabled = svcPage <= 1;
+    document.getElementById('svcNext').disabled = svcPage >= data.pages;
+
+    if (!svcs.length) {
+      tbody.innerHTML = '<tr><td colspan="7" style="padding:20px;text-align:center;color:#9CA3AF">No services found</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = svcs.map(s => {
+      const o   = s.override || {};
+      const wl  = !!o.whitelisted;
+      const bl  = !!o.blacklisted;
+      const cn  = o.custom_name  || '';
+      const cc  = o.custom_category || '';
+      return `<tr style="border-bottom:1px solid #F3F4F6" id="srow-${s.service_id}">
+        <td style="padding:6px 10px;font-family:monospace;font-weight:900;color:#7C3AED;font-size:.8rem">${sanitizeHTML(s.service_id)}</td>
+        <td style="padding:6px 10px;color:#374151;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78rem" title="${sanitizeHTML(s.name)}">${sanitizeHTML(s.name)}</td>
+        <td style="padding:6px 8px">
+          <input type="text" value="${sanitizeHTML(o?.custom_id||'')}"
+            placeholder="${sanitizeHTML(s.service_id)}"
+            id="cid-${s.service_id}"
+            title="Custom ID shown to users"
+            style="width:100%;padding:4px 7px;border:1.5px solid ${o?.custom_id?'#7C3AED':'#E5E7EB'};border-radius:6px;font-size:.78rem;outline:none;font-family:monospace"/>
+        </td>
+        <td style="padding:6px 8px">
+          <input type="text" value="${sanitizeHTML(cn)}" placeholder="Custom name..."
+            id="cn-${s.service_id}"
+            style="width:100%;padding:4px 7px;border:1.5px solid #E5E7EB;border-radius:6px;font-size:.78rem;outline:none"/>
+        </td>
+        <td style="padding:6px 8px">
+          <input type="text" value="${sanitizeHTML(o?.custom_avg_time||'')}"
+            placeholder="${sanitizeHTML(s.average_time||'N/A')}"
+            id="at-${s.service_id}"
+            title="Custom avg time — blank = auto"
+            style="width:100%;padding:4px 7px;border:1.5px solid #E5E7EB;border-radius:6px;font-size:.78rem;outline:none"/>
+        </td>
+        <td style="padding:6px 8px;text-align:center">
+          <input type="checkbox" ${(o?.show_avg_time!==false)?'checked':''}
+            id="sat-${s.service_id}"
+            style="width:16px;height:16px;accent-color:#7C3AED;cursor:pointer"/>
+        </td>
+        <td style="padding:6px 8px;text-align:center">
+          <input type="checkbox" ${wl?'checked':''} id="wl-${s.service_id}"
+            onchange="toggleWL('${s.service_id}',this.checked)"
+            style="width:16px;height:16px;accent-color:#059669;cursor:pointer"/>
+        </td>
+        <td style="padding:6px 8px;text-align:center">
+          <input type="checkbox" ${bl?'checked':''} id="bl-${s.service_id}"
+            onchange="toggleBL('${s.service_id}',this.checked)"
+            style="width:16px;height:16px;accent-color:#EF4444;cursor:pointer"/>
+        </td>
+        <td style="padding:6px 8px;text-align:center">
+          <button onclick="saveSvcOverride('${s.service_id}')"
+            style="padding:4px 8px;border:none;border-radius:6px;background:#7C3AED;color:#fff;font-weight:700;cursor:pointer;font-size:.78rem">
+            💾
+          </button>
+        </td>
+      </tr>`;
+    }).join('');
+  } catch(e) {
+    tbody.innerHTML = `<tr><td colspan="9" style="padding:16px;color:#EF4444">${sanitizeHTML(e.message)}</td></tr>`;
+  }
+}
+
+async function saveSvcOverride(id) {
+  const cid  = document.getElementById('cid-'+id)?.value.trim() || null;
+  const cn   = document.getElementById('cn-'+id)?.value.trim()  || null;
+  const cc   = document.getElementById('cc-'+id)?.value.trim()  || null;
+  const at   = document.getElementById('at-'+id)?.value.trim()  || null;
+  const sat  = document.getElementById('sat-'+id)?.checked !== false;
+  const wl   = document.getElementById('wl-'+id)?.checked  || false;
+  const bl   = document.getElementById('bl-'+id)?.checked  || false;
+  const row  = document.getElementById('srow-'+id);
+  if (row) row.style.background = '#FFF7ED';
+  try {
+    await api('/api/admin/service-overrides','POST',{
+      service_id:      id,
+      custom_id:       cid,
+      custom_name:     cn,
+      custom_category: cc,
+      custom_avg_time: at,
+      show_avg_time:   sat,
+      whitelisted:     wl,
+      blacklisted:     bl,
+    });
+    if (row) { row.style.background='#F0FDF4'; setTimeout(()=>row.style.background='',1200); }
+  } catch(e) {
+    if (row) row.style.background = '#FEF2F2';
+    alert(e.message);
+  }
+}
+
+function toggleWL(id, checked) {
+  // WL and BL mutually exclusive
+  if (checked) {
+    const bl = document.getElementById('bl-'+id);
+    if (bl) bl.checked = false;
+  }
+}
+function toggleBL(id, checked) {
+  if (checked) {
+    const wl = document.getElementById('wl-'+id);
+    if (wl) wl.checked = false;
+  }
+}
+
+
+// ══ Settings & Revenue ══════════════════════════════
+function updatePricePreview() {
+  const sr = parseFloat(document.getElementById('sec_rate')?.value)   || 4500;
+  const sm = parseFloat(document.getElementById('sec_markup')?.value) || 1.2;
+  const br = parseFloat(document.getElementById('sb_rate')?.value)    || 4500;
+  const bm = parseFloat(document.getElementById('sb_markup')?.value)  || 1.2;
+  const sp = document.getElementById('secPreview');
+  const bp = document.getElementById('sbPreview');
+  if (sp) sp.textContent = Math.ceil(0.1 * sm * sr).toLocaleString();
+  if (bp) bp.textContent = Math.ceil(0.1 * bm * br).toLocaleString();
+}
+// Legacy helpers
+function setRate(v)   { const e=document.getElementById('sec_rate');   if(e) e.value=v; updatePricePreview(); }
+function setMarkup(v) { const e=document.getElementById('sec_markup'); if(e) e.value=v; updatePricePreview(); }
+
+async function saveSettings() {
+  const sec_r = parseFloat(document.getElementById('sec_rate')?.value);
+  const sec_m = parseFloat(document.getElementById('sec_markup')?.value);
+  const sb_r  = parseFloat(document.getElementById('sb_rate')?.value);
+  const sb_m  = parseFloat(document.getElementById('sb_markup')?.value);
+  const msg   = document.getElementById('settingsMsg');
+  if (!sec_r || !sec_m || sec_r < 1000 || sec_m < 1) {
+    if (msg) { msg.style.color='#EF4444'; msg.textContent='⚠️ Provider A values မမှန်ကန်ပါ'; }
+    return;
+  }
+  if (!sb_r || !sb_m || sb_r < 1000 || sb_m < 1) {
+    if (msg) { msg.style.color='#EF4444'; msg.textContent='⚠️ Provider B values မမှန်ကန်ပါ'; }
+    return;
+  }
+  try {
+    await api('/api/admin/settings', 'PUT', {
+      secsers_mmk_rate:  sec_r, secsers_markup:  sec_m,
+      shwebost_mmk_rate: sb_r,  shwebost_markup: sb_m,
+      mmk_rate: sec_r, markup: sec_m,  // legacy
+    });
+    if (msg) { msg.style.color='#059669'; msg.textContent='✅ Saved!'; }
+    setTimeout(() => { if (msg) msg.textContent = ''; }, 3000);
+    updatePricePreview();
+  } catch(e) {
+    if (msg) { msg.style.color='#EF4444'; msg.textContent='❌ ' + e.message; }
+  }
+}
+async function loadRevenue() {
+  const el = document.getElementById('revenueCards');
+  if (!el) return;
+  el.innerHTML = '<p style="color:#9CA3AF;font-size:.85rem">Loading...</p>';
+  try {
+    const d = await api('/api/admin/revenue');
+    const fmt = v => Number(v||0).toLocaleString();
+    const pColor = v => Number(v||0) >= 0 ? '#059669' : '#DC2626';
+    const pBg    = v => Number(v||0) >= 0 ? '#D1FAE5' : '#FEE2E2';
+
+    el.innerHTML = `
+      <div style="grid-column:1/-1;font-weight:800;color:#374151;font-size:.85rem;margin-bottom:4px">📊 Overall</div>
+      ${[
+        { label:'Total Orders',  val:fmt(d.total_orders),  color:'#7C3AED', bg:'#EDE9FE' },
+        { label:'Total Revenue', val:fmt(d.total_revenue)+' Ks', color:'#1D4ED8', bg:'#DBEAFE' },
+        { label:'Total Profit',  val:fmt(d.total_profit)+' Ks', color:pColor(d.total_profit), bg:pBg(d.total_profit) },
+      ].map(c=>`<div style="border-radius:12px;padding:14px;background:${c.bg};text-align:center">
+        <div style="font-size:1.1rem;font-weight:900;color:${c.color}">${c.val}</div>
+        <div style="font-size:.7rem;color:#6B7280;margin-top:4px;font-weight:700">${c.label}</div>
+      </div>`).join('')}
+      <div style="grid-column:1/-1;font-weight:800;color:#374151;font-size:.85rem;margin:8px 0 4px">🔵 Provider A</div>
+      ${[
+        { label:'Orders',   val:fmt(d.secsers_orders),  color:'#1D4ED8', bg:'#DBEAFE' },
+        { label:'Revenue',  val:fmt(d.secsers_revenue)+' Ks', color:'#1D4ED8', bg:'#EFF6FF' },
+        { label:'Profit',   val:fmt(d.secsers_profit)+' Ks', color:pColor(d.secsers_profit), bg:pBg(d.secsers_profit) },
+      ].map(c=>`<div style="border-radius:12px;padding:14px;background:${c.bg};text-align:center">
+        <div style="font-size:1.05rem;font-weight:800;color:${c.color}">${c.val}</div>
+        <div style="font-size:.7rem;color:#6B7280;margin-top:4px;font-weight:700">${c.label}</div>
+      </div>`).join('')}
+      <div style="grid-column:1/-1;font-weight:800;color:#374151;font-size:.85rem;margin:8px 0 4px">🟢 Provider B</div>
+      ${[
+        { label:'Orders',   val:fmt(d.shwebost_orders),  color:'#059669', bg:'#D1FAE5' },
+        { label:'Revenue',  val:fmt(d.shwebost_revenue)+' Ks', color:'#059669', bg:'#ECFDF5' },
+        { label:'Profit',   val:fmt(d.shwebost_profit)+' Ks', color:pColor(d.shwebost_profit), bg:pBg(d.shwebost_profit) },
+      ].map(c=>`<div style="border-radius:12px;padding:14px;background:${c.bg};text-align:center">
+        <div style="font-size:1.05rem;font-weight:800;color:${c.color}">${c.val}</div>
+        <div style="font-size:.7rem;color:#6B7280;margin-top:4px;font-weight:700">${c.label}</div>
+      </div>`).join('')}
+      ${d.top_services?.length ? `
+        <div style="grid-column:1/-1;font-weight:800;color:#374151;font-size:.85rem;margin:8px 0 4px">🏆 Most Ordered Services</div>
+        <div style="grid-column:1/-1;background:#F9FAFB;border-radius:12px;overflow:hidden">
+          ${d.top_services.map((s,i)=>`
+            <div style="display:flex;align-items:center;padding:8px 14px;${i%2?'background:#fff':''}">
+              <span style="font-weight:900;color:#7C3AED;width:24px">${i+1}</span>
+              <span style="font-family:monospace;color:#6B7280;margin-right:10px;font-size:.78rem">#${sanitizeHTML(s.id)}</span>
+              <span style="flex:1;color:#374151;font-size:.8rem">${sanitizeHTML(s.name||'')}</span>
+              <span style="font-weight:800;color:#059669">${s.count} orders</span>
+            </div>`).join('')}
+        </div>` : ''}
+    `;
+  } catch(e) {
+    el.innerHTML = '<p style="color:#EF4444">Error: ' + sanitizeHTML(e.message) + '</p>';
+  }
+}
+async function checkBelowCost() {
+  const el = document.getElementById('belowCostList');
+  if (!el) return;
+  el.innerHTML = '<span style="color:#9CA3AF">Checking...</span>';
+  try {
+    const [svcs, cfg] = await Promise.all([
+      api('/api/provider/services'),
+      api('/api/admin/settings'),
+    ]);
+    const rate   = cfg.mmk_rate || 4500;
+    const markup = cfg.markup   || 1.2;
+    const list   = svcs.services || [];
+    const issues = list.filter(s => parseFloat(s.rate||0) <= 0);
+    if (issues.length === 0) {
+      el.innerHTML = '<span style="color:#059669">✅ No obvious pricing issues found.</span>';
+    } else {
+      el.innerHTML = '<div style="color:#DC2626;font-weight:700;margin-bottom:8px">⚠️ ' + issues.length + ' services with $0 rate:</div>' +
+        issues.slice(0,15).map(s =>
+          `<div style="padding:5px 0;border-bottom:1px solid #F3F4F6;font-size:.8rem">
+            <span style="font-family:monospace;color:#7C3AED">#${sanitizeHTML(s.service_id||'')}</span>
+            <span style="margin-left:8px;color:#374151">${sanitizeHTML((s.name||'').slice(0,60))}</span>
+          </div>`).join('');
+    }
+  } catch(e) {
+    el.innerHTML = '<span style="color:#EF4444">Error: ' + sanitizeHTML(e.message) + '</span>';
+  }
+}
+async function loadSettingsSection() {
+  try {
+    const cfg = await api('/api/admin/settings');
+    const sr = document.getElementById('sec_rate');    if (sr) sr.value = cfg.secsers_mmk_rate  || 4500;
+    const sm = document.getElementById('sec_markup');  if (sm) sm.value = cfg.secsers_markup    || 1.2;
+    const br = document.getElementById('sb_rate');     if (br) br.value = cfg.shwebost_mmk_rate || 4500;
+    const bm = document.getElementById('sb_markup');   if (bm) bm.value = cfg.shwebost_markup   || 1.2;
+    updatePricePreview();
+    loadRevenue();
+  } catch(_) {}
+}
+
+
+let _sbPage = 1;
+
+async function loadSBServices(page = _sbPage) {
+  _sbPage = page;
+  const body   = document.getElementById('sbTableBody');
+  const totEl  = document.getElementById('sbTotal');
+  const pagEl  = document.getElementById('sbPagination');
+  const search = document.getElementById('sbSearch')?.value || '';
+  const cat    = document.getElementById('sbCatFilter')?.value || '';
+  if (body) body.innerHTML = '<tr><td colspan="9" style="padding:20px;text-align:center;color:#9CA3AF">Loading...</td></tr>';
+  try {
+    const data = await api(`/api/admin/shwebost-services?page=${page}&limit=50&search=${encodeURIComponent(search)}&category=${encodeURIComponent(cat)}`);
+    const { services: svcs, overrides: oMap, total, categories } = data;
+
+    // Populate category filter
+    const cf = document.getElementById('sbCatFilter');
+    if (cf && cf.options.length <= 1) {
+      (categories||[]).forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = opt.textContent = c;
+        cf.appendChild(opt);
+      });
+    }
+    if (totEl) totEl.textContent = `Total: ${total} services`;
+
+    // Load Provider A categories for "Move to Category" dropdown
+    if (!window._secsersCats) {
+      try {
+        const catData = await api('/api/admin/all-categories');
+        window._secsersCats = catData.secsers_categories || [];
+      } catch(_) { window._secsersCats = []; }
+    }
+    const allCats = window._secsersCats;
+
+    if (!svcs || svcs.length === 0) {
+      body.innerHTML = '<tr><td colspan="10" style="padding:20px;text-align:center;color:#9CA3AF">No services found. Click "🔄 Resync SB" to fetch from Provider B.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = svcs.map(s => {
+      const o   = oMap[s.service_id] || {};
+      const cn  = o.custom_name  || '';
+      const wl  = o.whitelisted  || false;
+      const bl  = o.blacklisted  || false;
+      const showAvg = o.show_avg_time !== false;
+      // Clean display ID (remove SW_ prefix for display)
+      const dispId = s.service_id.replace('SW_','');
+      return `<tr style="border-bottom:1px solid #F3F4F6" id="sbrow-${s.service_id}">
+        <td style="padding:6px 10px;font-family:monospace;font-weight:900;color:#10B981;font-size:.78rem">
+          SW_${sanitizeHTML(dispId)}
+        </td>
+        <td style="padding:6px 10px;color:#374151;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.78rem" title="${sanitizeHTML(s.name)}">${sanitizeHTML(s.name)}</td>
+        <td style="padding:6px 8px">
+          <input type="text" value="${sanitizeHTML(o?.custom_id||'')}"
+            placeholder="${sanitizeHTML(dispId)}"
+            id="sb-cid-${s.service_id}"
+            title="Custom ID shown to users"
+            style="width:100%;padding:4px 7px;border:1.5px solid ${o?.custom_id?'#10B981':'#E5E7EB'};border-radius:6px;font-size:.77rem;outline:none;font-family:monospace"/>
+        </td>
+        <td style="padding:6px 8px">
+          <input type="text" value="${sanitizeHTML(cn)}" placeholder="Custom name..."
+            id="sb-cn-${s.service_id}"
+            style="width:100%;padding:4px 7px;border:1.5px solid #E5E7EB;border-radius:6px;font-size:.77rem;outline:none"/>
+        </td>
+        <td style="padding:6px 8px">
+          <select id="sb-cat-${s.service_id}"
+            style="width:100%;padding:4px 6px;border:1.5px solid ${o.custom_category?'#7C3AED':'#E5E7EB'};
+            border-radius:6px;font-size:.77rem;outline:none;background:#fff;
+            color:${o.custom_category?'#7C3AED':'inherit'}">
+            <option value="">-- Keep original (${sanitizeHTML(s.category)}) --</option>
+            ${allCats.map(c=>`<option value="${sanitizeHTML(c)}" ${o.custom_category===c?'selected':''}>${sanitizeHTML(c)}</option>`).join('')}
+          </select>
+        </td>
+        <td style="padding:6px 8px">
+          <input type="text" value="${sanitizeHTML(o.custom_avg_time||'')}"
+            placeholder="${sanitizeHTML(s.average_time||'N/A')}"
+            id="sb-at-${s.service_id}"
+            style="width:100%;padding:4px 7px;border:1.5px solid #E5E7EB;border-radius:6px;font-size:.77rem;outline:none"/>
+        </td>
+        <td style="padding:6px 8px;text-align:center">
+          <input type="checkbox" ${showAvg?'checked':''} id="sb-sat-${s.service_id}"
+            style="width:15px;height:15px;accent-color:#7C3AED;cursor:pointer"/>
+        </td>
+        <td style="padding:6px 8px;text-align:center">
+          <input type="checkbox" ${wl?'checked':''} id="sb-wl-${s.service_id}"
+            style="width:15px;height:15px;accent-color:#059669;cursor:pointer"/>
+        </td>
+        <td style="padding:6px 8px;text-align:center">
+          <input type="checkbox" ${bl?'checked':''} id="sb-bl-${s.service_id}"
+            style="width:15px;height:15px;accent-color:#EF4444;cursor:pointer"/>
+        </td>
+        <td style="padding:6px 8px;text-align:center">
+          <button onclick="saveSBOverride('${s.service_id}')"
+            style="padding:4px 8px;border:none;border-radius:6px;background:#10B981;color:#fff;font-weight:700;cursor:pointer;font-size:.77rem">💾</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+    // Pagination
+    const totalPages = Math.ceil(total / 50);
+    if (pagEl && totalPages > 1) {
+      pagEl.innerHTML = Array.from({length:Math.min(totalPages,10)}, (_,i) => i+1)
+        .map(p => `<button onclick="loadSBServices(${p})"
+          style="padding:5px 11px;border:1.5px solid ${p===page?'#10B981':'#E5E7EB'};
+          border-radius:7px;cursor:pointer;font-weight:${p===page?'800':'400'};
+          background:${p===page?'#D1FAE5':'#fff'};color:${p===page?'#059669':'#374151'};font-size:.8rem">
+          ${p}</button>`).join('');
+    }
+  } catch(e) {
+    if (body) body.innerHTML = `<tr><td colspan="9" style="padding:20px;text-align:center;color:#EF4444">${sanitizeHTML(e.message)}</td></tr>`;
+  }
+}
+
+async function saveSBOverride(id) {
+  const cid = document.getElementById('sb-cid-'+id)?.value.trim() || null;
+  const cn  = document.getElementById('sb-cn-'+id)?.value.trim()  || null;
+  const cat = document.getElementById('sb-cat-'+id)?.value.trim() || null;
+  const at  = document.getElementById('sb-at-'+id)?.value.trim()  || null;
+  const sat = document.getElementById('sb-sat-'+id)?.checked !== false;
+  const wl  = document.getElementById('sb-wl-'+id)?.checked  || false;
+  const bl  = document.getElementById('sb-bl-'+id)?.checked  || false;
+  const row = document.getElementById('sbrow-'+id);
+  if (row) row.style.background = '#FFF7ED';
+  try {
+    await api('/api/admin/service-overrides','POST',{
+      service_id:      id,
+      custom_id:       cid,
+      custom_name:     cn,
+      custom_category: cat,
+      custom_avg_time: at,
+      show_avg_time:   sat,
+      whitelisted:     wl,
+      blacklisted:     bl,
+    });
+    if (row) { row.style.background='#ECFDF5'; setTimeout(()=>row.style.background='',1200); }
+  } catch(e) {
+    if (row) row.style.background = '#FEF2F2';
+    alert('Error: ' + e.message);
+  }
+}
+
+function clearSBCache() {
+  window._secsersCats = null;  // force reload
+}
+
+async function resyncProviderB() {
+  if (!confirm('Provider B services ကို ပြန် sync မလုပ်မှီ ကြာနိုင်ပါသည်။ ဆက်လုပ်မည်လား?')) return;
+  try {
+    const d = await api('/api/admin/resync-shwebost','POST',{});
+    alert(d.message);
+    setTimeout(loadSBServices, 3000);
+  } catch(e) { alert('Error: ' + e.message); }
+}
+
+let _hiddenSBCats = new Set();
+
+async function loadSBCategoryNames() {
+  const el = document.getElementById('sbCategoryList');
+  if (!el) return;
+  el.innerHTML = '<span style="color:#9CA3AF">Loading...</span>';
+  try {
+    const [catData, filterData] = await Promise.all([
+      api('/api/admin/all-categories'),
+      api('/api/admin/filter-settings'),
+    ]);
+    const sbCats       = catData.shwebost_categories || [];
+    const customCats   = filterData.customCategories  || {};
+    _hiddenSBCats = new Set((filterData.hiddenSBCategories || []).map(c => c.toLowerCase()));
+
+    if (sbCats.length === 0) {
+      el.innerHTML = '<span style="color:#9CA3AF">No Provider B categories yet. Click 🔄 Resync SB first.</span>';
+      return;
+    }
+
+    el.innerHTML = '<table style="width:100%;border-collapse:collapse">' +
+      '<thead><tr>' +
+        '<th style="padding:7px 10px;text-align:left;font-size:.77rem;color:#6B7280;font-weight:700;border-bottom:1.5px solid #F3F4F6">On/Off</th>' +
+        '<th style="padding:7px 10px;text-align:left;font-size:.77rem;color:#6B7280;font-weight:700;border-bottom:1.5px solid #F3F4F6">Original Name</th>' +
+        '<th style="padding:7px 10px;text-align:left;font-size:.77rem;color:#6B7280;font-weight:700;border-bottom:1.5px solid #F3F4F6">Custom Name</th>' +
+      '</tr></thead><tbody id="sbCatRows">' +
+      sbCats.map(c => {
+        const hidden  = _hiddenSBCats.has(c.toLowerCase());
+        const customV = sanitizeHTML(customCats[c] || '');
+        const orig    = sanitizeHTML(c);
+        return `<tr style="border-bottom:1px solid #F9FAFB;${hidden?'opacity:.5;':''}" id="sbcrow-${orig}">
+          <td style="padding:7px 10px;text-align:center">
+            <label style="position:relative;display:inline-block;width:38px;height:21px;cursor:pointer">
+              <input type="checkbox" ${hidden?'':'checked'}
+                onchange="toggleSBCategory('${orig}', this.checked)"
+                style="opacity:0;width:0;height:0;position:absolute"/>
+              <span style="position:absolute;inset:0;background:${hidden?'#D1D5DB':'#10B981'};
+                border-radius:11px;transition:.2s">
+                <span style="position:absolute;top:2.5px;left:${hidden?'2px':'19px'};
+                  width:16px;height:16px;background:#fff;border-radius:50%;transition:.2s"></span>
+              </span>
+            </label>
+          </td>
+          <td style="padding:7px 10px;color:#374151;font-size:.82rem;font-weight:600">${orig}</td>
+          <td style="padding:6px 8px">
+            <input type="text" data-orig="${orig}"
+              value="${customV}"
+              placeholder="Custom display name..."
+              style="width:100%;padding:5px 9px;border:1.5px solid #E5E7EB;border-radius:7px;font-size:.8rem;outline:none"/>
+          </td>
+        </tr>`;
+      }).join('') +
+      '</tbody></table>';
+  } catch(e) {
+    el.innerHTML = '<span style="color:#EF4444">Error: ' + sanitizeHTML(e.message) + '</span>';
+  }
+}
+
+function toggleSBCategory(catName, visible) {
+  if (visible) {
+    _hiddenSBCats.delete(catName.toLowerCase());
+  } else {
+    _hiddenSBCats.add(catName.toLowerCase());
+  }
+  const row = document.getElementById('sbcrow-' + catName);
+  if (row) row.style.opacity = visible ? '' : '0.5';
+  // Auto-save toggle state
+  saveSBCategoryNames();
+}
+
+async function saveSBCategoryNames() {
+  const inputs = document.querySelectorAll('#sbCategoryList input[data-orig]');
+  const customCategories = {};
+  inputs.forEach(inp => {
+    const orig = inp.getAttribute('data-orig');
+    const val  = inp.value.trim();
+    if (orig) customCategories[orig] = val;
+  });
+  try {
+    const existing = await api('/api/admin/filter-settings');
+    const merged   = { ...(existing.customCategories||{}), ...customCategories };
+    await api('/api/admin/filter-settings', 'PUT', {
+      mode:               existing.mode || 'all',
+      customCategories:   merged,
+      hiddenCategories:   existing.hiddenCategories   || [],
+      hiddenSBCategories: Array.from(_hiddenSBCats),
+    });
+    window._secsersCats = null;
+  } catch(e) { console.error('Save SB cats error:', e.message); }
+}
+
+// ══ Admin Coupons ═══════════════════════════════════════════
+async function createCoupon() {
+  const code    = document.getElementById('cpn_code')?.value.trim().toUpperCase() || '';
+  const amount  = parseFloat(document.getElementById('cpn_amount')?.value);
+  const uses    = parseInt(document.getElementById('cpn_uses')?.value) || 1;
+  const note    = document.getElementById('cpn_note')?.value.trim() || '';
+  const msg     = document.getElementById('cpnMsg');
+
+  if (!amount || amount <= 0) {
+    if (msg) { msg.style.color='#EF4444'; msg.textContent='⚠️ Amount လိုအပ်သည်'; }
+    return;
+  }
+  try {
+    const r = await api('/api/admin/coupons','POST',{ code, amount, totalUses: uses, note });
+    if (msg) { msg.style.color='#059669'; msg.textContent=`✅ Created: ${r.coupon.code}`; }
+    document.getElementById('cpn_code').value   = '';
+    document.getElementById('cpn_amount').value = '';
+    document.getElementById('cpn_uses').value   = '1';
+    document.getElementById('cpn_note').value   = '';
+    loadCoupons();
+  } catch(e) { if (msg) { msg.style.color='#EF4444'; msg.textContent='❌ '+e.message; } }
+}
+
+async function loadCoupons() {
+  const el = document.getElementById('couponList');
+  if (!el) return;
+  el.innerHTML = '<span style="color:#9CA3AF">Loading...</span>';
+  try {
+    const { coupons } = await api('/api/admin/coupons');
+    if (!coupons.length) { el.innerHTML='<span style="color:#9CA3AF">No coupons yet.</span>'; return; }
+    el.innerHTML = `<table style="width:100%;border-collapse:collapse">
+      <thead style="background:#F9FAFB">
+        <tr>
+          <th style="padding:8px 10px;text-align:left;font-size:.77rem;color:#6B7280;font-weight:700">Code</th>
+          <th style="padding:8px 10px;text-align:right;font-size:.77rem;color:#6B7280;font-weight:700">Amount</th>
+          <th style="padding:8px 10px;text-align:center;font-size:.77rem;color:#6B7280;font-weight:700">Uses</th>
+          <th style="padding:8px 10px;text-align:center;font-size:.77rem;color:#6B7280;font-weight:700">Status</th>
+          <th style="padding:8px 10px;text-align:left;font-size:.77rem;color:#6B7280;font-weight:700">Note</th>
+          <th style="padding:8px 10px;text-align:center;font-size:.77rem;color:#6B7280;font-weight:700">Action</th>
+        </tr>
+      </thead>
+      <tbody>${coupons.map(c=>`<tr style="border-bottom:1px solid #F3F4F6">
+        <td style="padding:8px 10px;font-family:monospace;font-weight:900;color:#7C3AED">${sanitizeHTML(c.code)}</td>
+        <td style="padding:8px 10px;text-align:right;font-weight:700;color:#059669">${Number(c.amount).toLocaleString()} Ks</td>
+        <td style="padding:8px 10px;text-align:center;color:#374151">${c.usedCount}/${c.totalUses}</td>
+        <td style="padding:8px 10px;text-align:center">
+          <span style="padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:700;
+            background:${c.active?'#D1FAE5':'#FEE2E2'};color:${c.active?'#059669':'#DC2626'}">
+            ${c.active?'Active':'Inactive'}
+          </span>
+        </td>
+        <td style="padding:8px 10px;color:#6B7280;font-size:.78rem">${sanitizeHTML(c.note||'')}</td>
+        <td style="padding:8px 10px;text-align:center;display:flex;gap:4px;justify-content:center">
+          <button onclick="toggleCoupon('${c._id}')"
+            style="padding:3px 8px;border:none;border-radius:6px;cursor:pointer;font-size:.74rem;font-weight:700;
+              background:${c.active?'#FEF3C7':'#D1FAE5'};color:${c.active?'#92400E':'#065F46'}">
+            ${c.active?'Disable':'Enable'}
+          </button>
+          <button onclick="deleteCoupon('${c._id}')"
+            style="padding:3px 8px;border:none;border-radius:6px;cursor:pointer;font-size:.74rem;font-weight:700;background:#FEE2E2;color:#991B1B">
+            Delete
+          </button>
+        </td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  } catch(e) { el.innerHTML=`<span style="color:#EF4444">${sanitizeHTML(e.message)}</span>`; }
+}
+
+async function toggleCoupon(id) {
+  try { await api(`/api/admin/coupons/${id}/toggle`,'PATCH',{}); loadCoupons(); }
+  catch(e) { alert(e.message); }
+}
+async function deleteCoupon(id) {
+  if (!confirm('Delete this coupon?')) return;
+  try { await api(`/api/admin/coupons/${id}`,'DELETE',{}); loadCoupons(); }
+  catch(e) { alert(e.message); }
+}
+
+// ══ Note Box Management ════════════════════════════════════
+let _noteSearchTimer = null;
+
+async function loadServicesForNotes() {
+  const el       = document.getElementById('noteServiceList');
+  const search   = document.getElementById('noteSearch')?.value.trim() || '';
+  const provider = document.getElementById('noteProvider')?.value || '';
+
+  if (!search) {
+    el.innerHTML = '<div style="padding:30px;text-align:center;color:#9CA3AF">Search a service to add notes</div>';
+    return;
+  }
+
+  el.innerHTML = '<div style="padding:20px;text-align:center;color:#9CA3AF">Loading...</div>';
+
+  try {
+    // Load services from both providers
+    const [secData, sbData, notesMap] = await Promise.all([
+      provider === 'shweboost'
+        ? Promise.resolve({ services: [] })
+        : api('/api/admin/services-cache?page=1&limit=100&search=' + encodeURIComponent(search)),
+      provider === 'secsers'
+        ? Promise.resolve({ services: [] })
+        : api('/api/admin/shwebost-services?page=1&limit=100&search=' + encodeURIComponent(search)).catch(()=>({services:[]})),
+      api('/api/admin/service-notes').catch(()=>({})),
+    ]);
+
+    const allSvcs = [
+      ...(secData.services || []).map(s => ({ ...s, provider: 'secsers' })),
+      ...(sbData.services  || []).map(s => ({ ...s, provider: 'shweboost' })),
+    ];
+
+    if (!allSvcs.length) {
+      el.innerHTML = '<div style="padding:20px;text-align:center;color:#9CA3AF">No services found.</div>';
+      return;
+    }
+
+    el.innerHTML = allSvcs.map(s => {
+      const noteData = notesMap[s.service_id] || { enabled: false, note: '' };
+      const dispId   = String(s.service_id).replace('SW_','');
+      return `<div style="padding:14px 18px;border-bottom:1px solid #F3F4F6" id="noterow-${s.service_id}">
+        <div style="display:flex;align-items:start;gap:14px;flex-wrap:wrap">
+          <!-- Toggle -->
+          <label style="position:relative;display:inline-block;width:42px;height:24px;cursor:pointer;flex-shrink:0;margin-top:2px">
+            <input type="checkbox" ${noteData.enabled?'checked':''}
+              id="note-enabled-${s.service_id}"
+              style="opacity:0;width:0;height:0;position:absolute"/>
+            <span style="position:absolute;inset:0;background:${noteData.enabled?'#10B981':'#D1D5DB'};
+              border-radius:12px;transition:.2s" id="note-toggle-${s.service_id}">
+              <span style="position:absolute;top:3px;left:${noteData.enabled?'21px':'3px'};
+                width:18px;height:18px;background:#fff;border-radius:50%;transition:.2s"></span>
+            </span>
+          </label>
+          <!-- Info + Note input -->
+          <div style="flex:1;min-width:200px">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap">
+              <span style="font-family:monospace;font-weight:900;color:${s.provider==='shweboost'?'#10B981':'#7C3AED'}">
+                ${s.provider==='shweboost'?'SW_'+dispId:dispId}
+              </span>
+              <span style="color:#374151;font-size:.85rem">${sanitizeHTML(s.name||'').slice(0,60)}</span>
+            </div>
+            <textarea id="note-text-${s.service_id}" rows="3"
+              placeholder="Write a note for this service... (e.g. Link: Channel/Group Link, ✅ Public, မြန်မာ100%)"
+              style="width:100%;padding:9px 12px;border:1.5px solid #E5E7EB;border-radius:9px;
+                font-size:.85rem;outline:none;font-family:inherit;resize:vertical;box-sizing:border-box">${sanitizeHTML(noteData.note||'')}</textarea>
+          </div>
+          <!-- Save button -->
+          <button onclick="saveServiceNote('${s.service_id}')"
+            style="flex-shrink:0;padding:8px 16px;border:none;border-radius:9px;
+              background:#10B981;color:#fff;font-weight:800;cursor:pointer;font-size:.82rem;
+              align-self:flex-start;margin-top:2px">
+            💾 Save
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML = `<div style="padding:20px;text-align:center;color:#EF4444">${sanitizeHTML(e.message)}</div>`;
+  }
+}
+
+async function saveServiceNote(serviceId) {
+  const enabled = document.getElementById('note-enabled-'+serviceId)?.checked || false;
+  const note    = document.getElementById('note-text-'+serviceId)?.value || '';
+  const row     = document.getElementById('noterow-'+serviceId);
+  const toggle  = document.getElementById('note-toggle-'+serviceId);
+  if (row) row.style.background = '#FFF7ED';
+  try {
+    await api('/api/admin/service-notes', 'POST', { service_id: serviceId, enabled, note });
+    if (row) { row.style.background = '#ECFDF5'; setTimeout(()=>row.style.background='', 1200); }
+    if (toggle) {
+      toggle.style.background = enabled ? '#10B981' : '#D1D5DB';
+      const ball = toggle.querySelector('span');
+      if (ball) ball.style.left = enabled ? '21px' : '3px';
+    }
+  } catch(e) {
+    if (row) row.style.background = '#FEF2F2';
+    alert('Error: ' + e.message);
+  }
+}
+
+// Wire toggle checkbox click to also update visual
+document.addEventListener('change', function(e) {
+  if (e.target && e.target.id && e.target.id.startsWith('note-enabled-')) {
+    const svcId = e.target.id.replace('note-enabled-', '');
+    const toggle = document.getElementById('note-toggle-' + svcId);
+    if (toggle) {
+      toggle.style.background = e.target.checked ? '#10B981' : '#D1D5DB';
+      const ball = toggle.querySelector('span');
+      if (ball) ball.style.left = e.target.checked ? '21px' : '3px';
+    }
+  }
+});
+
+// ══ ADMIN ORDERS MANAGEMENT ════════════════════════════════
+let _adminOrderTimer = null;
+function onAdminOrderSearch() {
+  clearTimeout(_adminOrderTimer);
+  _adminOrderTimer = setTimeout(loadAdminOrders, 350);
+}
+
+async function loadAdminOrders() {
+  const el     = document.getElementById('adminOrdersList');
+  const search = document.getElementById('adminOrderSearch')?.value.trim() || '';
+  const status = document.getElementById('adminOrderStatus')?.value || '';
+
+  el.innerHTML = '<div style="padding:30px;text-align:center;color:#9CA3AF">Loading orders...</div>';
+
+  try {
+    const qs = new URLSearchParams();
+    if (search) qs.set('search', search);
+    if (status) qs.set('status', status);
+    const orders = await api('/api/admin/orders' + (qs.toString() ? '?' + qs : ''));
+
+    if (!orders.length) {
+      el.innerHTML = '<div style="padding:40px;text-align:center;color:#9CA3AF">No orders found.</div>';
+      return;
+    }
+
+    const statusColor = s => {
+      const m = {
+        'Pending':    '#F59E0B', 'In progress':'#3B82F6',
+        'Processing': '#7C3AED', 'Completed':  '#10B981',
+        'Partial':    '#06B6D4', 'Canceled':   '#EF4444',
+        'Cancelled':  '#EF4444', 'Refunded':   '#94A3B8',
+      };
+      return m[s] || '#6B7280';
+    };
+
+    const FINAL = ['Completed','Canceled','Cancelled','Refunded','Failed'];
+
+    el.innerHTML = orders.map(o => {
+      const isCancelable = !FINAL.includes(o.status);
+      return `<div style="padding:14px 18px;border-bottom:1px solid #F3F4F6" id="ao-${o._id}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+          <div style="flex:1;min-width:220px">
+            <div style="font-size:.78rem;color:#9CA3AF;font-family:monospace">
+              ${(o.provider==='shweboost'?'🟢 SW_':'🔵 ')}${sanitizeHTML(o.providerOrderId || '—')}
+              ${o.userEmail ? ' · ' + sanitizeHTML(o.userEmail) : ''}
+            </div>
+            <div style="font-size:.92rem;font-weight:700;color:#1F2937;margin-top:3px">${sanitizeHTML(o.serviceName || '—').slice(0,80)}</div>
+            <div style="font-size:.78rem;color:#6B7280;margin-top:4px">
+              Qty: <b>${(o.quantity||0).toLocaleString()}</b> ·
+              Remains: <b>${(o.remains||0).toLocaleString()}</b> ·
+              Charge: <b style="color:#7C3AED">${(o.chargeMMK||0).toLocaleString()} Ks</b>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <span style="display:inline-block;padding:4px 12px;border-radius:12px;
+              background:${statusColor(o.status)}1A;color:${statusColor(o.status)};
+              font-size:.75rem;font-weight:800">${sanitizeHTML(o.status || 'Pending')}</span>
+            <div style="font-size:.72rem;color:#9CA3AF;margin-top:4px">
+              ${new Date(o.createdAt).toLocaleString()}
+            </div>
+          </div>
+        </div>
+        <!-- Link -->
+        <div style="background:#F9FAFB;padding:8px 12px;border-radius:8px;margin-bottom:8px;
+          font-size:.8rem;word-break:break-all">
+          <a href="${sanitizeHTML(o.link || '#')}" target="_blank" rel="noopener"
+             style="color:#7C3AED;text-decoration:none">🔗 ${sanitizeHTML(o.link || '—')}</a>
+        </div>
+        <!-- Cancel button -->
+        ${isCancelable ? `<button onclick="adminCancelOrder('${o._id}')"
+          style="padding:7px 14px;border:1.5px solid #EF4444;border-radius:9px;
+            background:#FEF2F2;color:#991B1B;font-weight:800;cursor:pointer;font-size:.8rem">
+          ❌ Cancel Order
+        </button>` : `<span style="padding:7px 14px;font-size:.78rem;color:#9CA3AF;font-style:italic">
+          Final state — cannot cancel</span>`}
+      </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML = `<div style="padding:30px;text-align:center;color:#EF4444">${sanitizeHTML(e.message)}</div>`;
+  }
+}
+
+async function adminCancelOrder(orderId) {
+  if (!confirm('Cancel this order? Provider API will be called to request cancellation. Refund will be issued if successful.')) return;
+  const row = document.getElementById('ao-' + orderId);
+  if (row) row.style.opacity = '0.5';
+  try {
+    const res = await api('/api/admin/orders/' + orderId + '/cancel', 'POST', {});
+    if (res.refunded) {
+      alert('✅ Order cancelled. Refunded ' + (res.refundAmount||0).toLocaleString() + ' Ks to user.');
+    } else if (res.canCancelFalse) {
+      alert('⚠️ Provider does not allow canceling this order.');
+    } else {
+      alert(res.message || 'Cancel processed');
+    }
+    loadAdminOrders();
+  } catch(e) {
+    alert('Error: ' + e.message);
+    if (row) row.style.opacity = '1';
+  }
+}
+
+// ══ Audit Logs ═════════════════════════════════════════════
+async function loadAuditLogs() {
+  const el     = document.getElementById('auditList');
+  const action = document.getElementById('auditFilter')?.value || '';
+  el.innerHTML = '<div style="padding:30px;text-align:center;color:#9CA3AF">Loading...</div>';
+  try {
+    const logs = await api('/api/admin/audit-logs' + (action ? '?action='+action : ''));
+    if (!logs.length) {
+      el.innerHTML = '<div style="padding:40px;text-align:center;color:#9CA3AF">No audit logs found.</div>';
+      return;
+    }
+    const actionColors = {
+      'balance_change':  { bg:'#EDE9FE', fg:'#5B21B6', icon:'💰' },
+      'user_block':      { bg:'#FEE2E2', fg:'#991B1B', icon:'🚫' },
+      'user_unblock':    { bg:'#D1FAE5', fg:'#065F46', icon:'✓' },
+      'user_delete':     { bg:'#FECACA', fg:'#7F1D1D', icon:'🗑' },
+      'password_reset':  { bg:'#FEF3C7', fg:'#92400E', icon:'🔐' },
+      'order_cancel':    { bg:'#FED7AA', fg:'#9A3412', icon:'❌' },
+    };
+    el.innerHTML = logs.map(l => {
+      const c = actionColors[l.action] || { bg:'#F3F4F6', fg:'#374151', icon:'•' };
+      const details = l.details ? Object.entries(l.details).map(([k,v]) =>
+        `<span style="margin-right:12px"><b>${sanitizeHTML(k)}</b>: ${sanitizeHTML(String(v))}</span>`
+      ).join('') : '';
+      return `<div style="padding:14px 18px;border-bottom:1px solid #F3F4F6">
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap">
+          <div style="flex:1;min-width:200px">
+            <div style="display:inline-block;padding:4px 12px;border-radius:12px;background:${c.bg};color:${c.fg};font-size:.78rem;font-weight:800;margin-bottom:6px">
+              ${c.icon} ${sanitizeHTML(l.action)}
+            </div>
+            <div style="font-size:.82rem;color:#374151;margin-bottom:4px">
+              by <b>${sanitizeHTML(l.adminEmail)}</b>
+              ${l.ip ? ' · IP: <code style="color:#9CA3AF">'+sanitizeHTML(l.ip)+'</code>' : ''}
+            </div>
+            <div style="font-size:.75rem;color:#6B7280">${details}</div>
+          </div>
+          <div style="font-size:.72rem;color:#9CA3AF;text-align:right">
+            ${new Date(l.createdAt).toLocaleString()}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML = `<div style="padding:30px;text-align:center;color:#EF4444">${sanitizeHTML(e.message)}</div>`;
+  }
+}
+</script>
+</body>
+</html>

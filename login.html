@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TheNetSMM — Myanmar's Premier SMM Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: linear-gradient(135deg, #230769 0%, #5B1AB0 30%, #9B2FC9 62%, #E91E8C 100%);
+      --btn-grad: linear-gradient(90deg, #7B3FBF 0%, #E91E8C 100%);
+      --avatar-grad: linear-gradient(135deg, #C026D3 0%, #7C3AED 100%);
+      --card-glass: rgba(255,255,255,0.065);
+      --border-glass: rgba(255,255,255,0.12);
+      --font: 'Nunito', system-ui, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ═══ NAVBAR ════════════════════════════════ */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(20, 4, 55, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+      height: 64px;
+      display: flex; align-items: center;
+      padding: 0 32px;
+      gap: 8px;
+    }
+
+    .logo {
+      font-size: 1.35rem; font-weight: 900;
+      color: #fff; text-decoration: none; letter-spacing: -0.5px;
+      cursor: pointer; margin-right: auto; white-space: nowrap;
+    }
+    .logo span { color: #E91E8C; }
+
+    .nav-links { display: flex; align-items: center; gap: 2px; }
+
+    .nav-link {
+      padding: 7px 13px; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 700;
+      color: rgba(255,255,255,0.82);
+      background: none; border: none; cursor: pointer;
+      font-family: var(--font);
+      transition: background 0.18s, color 0.18s;
+      white-space: nowrap;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .nav-link.active { background: rgba(255,255,255,0.14); color: #fff; }
+
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer; padding: 6px;
+    }
+    .hamburger span {
+      display: block; width: 23px; height: 2.5px;
+      background: #fff; border-radius: 3px; transition: 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+    .mobile-drawer {
+      display: none; flex-direction: column;
+      background: rgba(15, 3, 40, 0.97);
+      position: fixed; top: 64px; left: 0; right: 0;
+      z-index: 90; padding: 12px 16px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(14px);
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer .nav-link {
+      width: 100%; text-align: left;
+      padding: 13px 16px; border-radius: 12px;
+      margin-bottom: 3px; font-size: 0.95rem;
+    }
+
+    /* ═══ SECTIONS ══════════════════════════════ */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ═══ MOBILE BRAND CARD (shown only on mobile) ════ */
+    .mobile-brand {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 20px 0;
+      gap: 0;
+    }
+    .mb-logo {
+      font-size: 1.85rem; font-weight: 900;
+      color: #fff; letter-spacing: -0.5px;
+      margin-bottom: 14px;
+    }
+    .mb-logo span { color: #E91E8C; }
+    .mb-lines { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 7px; }
+    .mb-line {
+      height: 4px; border-radius: 3px;
+      background: linear-gradient(90deg, #7C3AED, #E91E8C);
+    }
+    .mb-line:nth-child(1) { width: 100%; }
+    .mb-line:nth-child(2) { width: 68%; }
+    .mb-line:nth-child(3) { width: 42%; }
+
+    /* ═══ AUTH SPLIT LAYOUT ═════════════════════ */
+    .auth-split {
+      display: flex; align-items: stretch;
+      min-height: calc(100vh - 64px);
+    }
+
+    .auth-hero {
+      flex: 1; padding: 60px 48px 60px 60px;
+      display: flex; flex-direction: column;
+      justify-content: center; color: #fff;
+    }
+
+    .auth-hero h1 {
+      font-size: clamp(1.7rem, 2.5vw, 2.8rem); font-weight: 900;
+      line-height: 1.2; margin-bottom: 20px;
+    }
+    .auth-hero h1 .pink { color: #E91E8C; }
+
+    .hero-desc {
+      font-size: 0.88rem; color: rgba(255,255,255,0.82);
+      line-height: 1.78; margin-bottom: 34px; max-width: 480px;
+    }
+
+    .hero-bullets { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+    .hero-bullet {
+      display: flex; align-items: center; gap: 13px;
+      font-size: 0.95rem; font-weight: 800; color: #fff;
+    }
+    .bullet-check {
+      width: 30px; height: 30px; flex-shrink: 0;
+      background: linear-gradient(135deg, #7C3AED, #E91E8C);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 10px rgba(124,58,237,0.5);
+    }
+    .bullet-check svg {
+      width: 14px; height: 14px; fill: none;
+      stroke: white; stroke-width: 2.8;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .auth-form-side {
+      width: 460px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 40px 40px 16px;
+    }
+
+    .auth-card {
+      background: #fff; border-radius: 26px;
+      padding: 40px 34px; width: 100%;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.32);
+    }
+
+    .avatar-wrap { display: flex; justify-content: center; margin-bottom: 12px; }
+    .avatar-circle {
+      width: 74px; height: 74px;
+      background: var(--avatar-grad); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 6px 22px rgba(124,58,237,0.4);
+    }
+    .avatar-circle svg { width: 37px; height: 37px; fill: white; }
+
+    .auth-title {
+      font-size: 1.9rem; font-weight: 900;
+      color: #111827; text-align: center; margin-bottom: 24px;
+    }
+
+    .alert {
+      padding: 11px 14px; border-radius: 12px;
+      font-size: 0.875rem; font-weight: 700;
+      text-align: center; margin-bottom: 14px; display: none;
+    }
+    .alert.show { display: block; }
+    .alert-error { background: #FEF2F2; border: 1.5px solid #FECACA; color: #DC2626; }
+    .alert-success { background: #F0FDF4; border: 1.5px solid #BBF7D0; color: #16A34A; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 0.875rem; font-weight: 700; color: #374151; margin-bottom: 7px; }
+
+    .input-wrap {
+      display: flex; align-items: center; gap: 10px;
+      background: #F9FAFB; border: 1.5px solid #E5E7EB;
+      border-radius: 14px; padding: 12px 14px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .input-wrap:focus-within { border-color: #9333EA; background: #fff; }
+    .input-wrap > svg { flex-shrink: 0; width: 19px; height: 19px; fill: #A78BFA; }
+    .input-wrap input {
+      flex: 1; border: none; background: transparent; outline: none;
+      font-size: 0.88rem; font-weight: 600; font-family: var(--font); color: #374151;
+    }
+    .input-wrap input::placeholder { color: #9CA3AF; font-weight: 500; }
+
+    .eye-btn { background: none; border: none; cursor: pointer; padding: 0; display: flex; align-items: center; color: #9CA3AF; }
+    .eye-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+    .forgot-wrap { text-align: right; margin-top: 7px; }
+    .forgot-link { font-size: 0.875rem; font-weight: 700; color: #7C3AED; text-decoration: none; }
+    .forgot-link:hover { color: #E91E8C; }
+
+    .btn-primary {
+      width: 100%; padding: 15px; border: none; border-radius: 14px;
+      background: var(--btn-grad); color: #fff;
+      font-size: 1rem; font-weight: 800; font-family: var(--font);
+      cursor: pointer; box-shadow: 0 5px 20px rgba(139,47,201,0.42);
+      transition: opacity 0.2s, transform 0.1s; margin-top: 4px;
+    }
+    .btn-primary:hover { opacity: 0.91; }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .spinner {
+      display: inline-block; width: 16px; height: 16px;
+      border: 2.5px solid rgba(255,255,255,0.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+      vertical-align: middle; margin-right: 7px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .auth-footer-p { text-align: center; font-size: 0.875rem; color: #6B7280; font-weight: 500; margin-top: 16px; }
+    .auth-footer-p a { color: #7C3AED; font-weight: 800; text-decoration: none; }
+    .auth-footer-p a:hover { color: #E91E8C; }
+
+    /* ═══ PLACEHOLDER ═══════════════════════════ */
+    .placeholder-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; min-height: calc(100vh - 64px);
+      color: rgba(255,255,255,0.7); gap: 14px; padding: 40px 20px;
+    }
+    .placeholder-wrap .ph-emoji { font-size: 4.5rem; }
+    .placeholder-wrap h2 { font-size: 1.6rem; font-weight: 900; color: #fff; }
+    .placeholder-wrap p { font-size: 0.9rem; text-align: center; max-width: 320px; line-height: 1.6; }
+
+    /* ═══ ABOUT US ═══════════════════════════════ */
+    .about-wrap { padding: 48px 40px 60px; }
+
+    .feature-grid {
+      display: grid; grid-template-columns: repeat(3,1fr);
+      gap: 20px; max-width: 1120px; margin: 0 auto 44px;
+    }
+    .feature-card {
+      background: var(--card-glass); border: 1px solid var(--border-glass);
+      border-radius: 20px; padding: 30px 24px;
+      backdrop-filter: blur(6px); color: #fff;
+    }
+    .feature-icon-circle {
+      width: 62px; height: 62px;
+      background: linear-gradient(135deg, #7C3AED, #C026D3);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px; box-shadow: 0 5px 18px rgba(124,58,237,0.42);
+    }
+    .feature-icon-circle svg { width: 30px; height: 30px; fill: white; }
+    .feature-card h3 { font-size: 1rem; font-weight: 900; margin-bottom: 9px; }
+    .feature-underline { width: 36px; height: 3px; background: #E91E8C; border-radius: 2px; margin-bottom: 12px; }
+    .feature-card p { font-size: 0.845rem; color: rgba(255,255,255,0.8); line-height: 1.75; }
+
+    .about-intro {
+      max-width: 1120px; margin: 0 auto 28px;
+      background: var(--card-glass); border: 1px solid var(--border-glass);
+      border-radius: 20px; padding: 36px 38px; color: #fff;
+    }
+    .about-intro h2 { font-size: 1.45rem; font-weight: 900; margin-bottom: 13px; }
+    .about-intro h2 .pink { color: #E91E8C; }
+    .about-intro p { font-size: 0.875rem; color: rgba(255,255,255,0.82); line-height: 1.82; margin-bottom: 13px; }
+
+    .sub-heading { font-size: 1rem; font-weight: 900; color: #fff; margin: 22px 0 12px; }
+
+    .why-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .why-item {
+      display: flex; gap: 13px; align-items: flex-start;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 13px 16px;
+    }
+    .why-tag {
+      font-size: 0.72rem; font-weight: 900; color: #E91E8C;
+      background: rgba(233,30,140,0.14); border-radius: 8px;
+      padding: 4px 8px; white-space: nowrap; align-self: flex-start; margin-top: 1px;
+    }
+    .why-text { font-size: 0.865rem; color: rgba(255,255,255,0.85); line-height: 1.65; }
+    .why-text strong { color: #fff; }
+
+    .mission-block {
+      max-width: 1120px; margin: 0 auto 40px;
+      background: var(--card-glass); border: 1px solid var(--border-glass);
+      border-radius: 20px; padding: 36px 38px;
+      display: flex; gap: 28px; align-items: flex-start;
+    }
+    .mission-emoji { font-size: 3.5rem; flex-shrink: 0; margin-top: 4px; }
+    .mission-text h2 { font-size: 1.35rem; font-weight: 900; color: #fff; margin-bottom: 11px; }
+    .mission-text h2 .pink { color: #E91E8C; }
+    .mission-text p { font-size: 0.875rem; color: rgba(255,255,255,0.8); line-height: 1.8; margin-bottom: 10px; }
+
+    .faq-wrap { max-width: 1120px; margin: 0 auto 40px; }
+    .faq-header {
+      display: flex; align-items: center; gap: 14px;
+      font-size: 1.6rem; font-weight: 900; color: #fff;
+      margin-bottom: 24px; justify-content: center;
+    }
+    .faq-q-icon {
+      width: 44px; height: 44px;
+      background: linear-gradient(135deg, #7C3AED, #C026D3);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; font-weight: 900; color: #fff;
+    }
+    .faq-item {
+      background: var(--card-glass); border: 1px solid var(--border-glass);
+      border-radius: 14px; margin-bottom: 9px; overflow: hidden;
+    }
+    .faq-question {
+      display: flex; align-items: center; gap: 14px;
+      padding: 18px 22px; cursor: pointer; color: #fff; user-select: none;
+    }
+    .faq-num {
+      width: 34px; height: 34px; flex-shrink: 0;
+      background: linear-gradient(135deg, #7C3AED, #C026D3);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 0.85rem; font-weight: 900; color: #fff;
+    }
+    .faq-q-text { flex: 1; font-size: 0.93rem; font-weight: 800; }
+    .faq-arrow { font-size: 0.8rem; color: rgba(255,255,255,0.55); transition: transform 0.28s; flex-shrink: 0; }
+    .faq-item.open .faq-arrow { transform: rotate(180deg); }
+    .faq-body {
+      max-height: 0; overflow: hidden;
+      transition: max-height 0.3s ease, padding 0.28s;
+      font-size: 0.875rem; color: rgba(255,255,255,0.8);
+      line-height: 1.8; padding: 0 22px 0 70px;
+    }
+    .faq-item.open .faq-body { max-height: 250px; padding-bottom: 18px; }
+
+    .about-footer {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 16px 40px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      color: rgba(255,255,255,0.68); font-size: 0.82rem; font-weight: 700;
+    }
+    .about-footer svg { width: 19px; height: 19px; fill: none; stroke: #9B59B6; stroke-width: 2; }
+
+    /* ═══ RESPONSIVE — Android Desktop (800-1200px) ═══ */
+    @media (min-width: 801px) and (max-width: 1100px) {
+      .auth-hero { padding: 44px 36px 44px 44px; }
+      .auth-form-side { width: 400px; padding: 36px 32px 36px 12px; }
+      .auth-card { padding: 34px 28px; }
+    }
+
+    /* ═══ RESPONSIVE — Mobile (≤800px) ════════════ */
+    @media (max-width: 800px) {
+      .navbar { padding: 0 16px; height: 60px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .mobile-drawer { top: 60px; }
+
+      /* Show brand card, hide hero */
+      .mobile-brand { display: flex; }
+      .auth-hero { display: none; }
+
+      /* Stack form full-width */
+      .auth-split {
+        flex-direction: column; min-height: auto;
+        align-items: center; padding-bottom: 40px;
+      }
+      .auth-form-side {
+        width: 100%; max-width: 420px;
+        padding: 22px 18px 0;
+      }
+      .auth-card { padding: 28px 20px; border-radius: 20px; }
+      .auth-title { font-size: 1.55rem; }
+
+      .about-wrap { padding: 20px 14px 50px; }
+      .feature-grid { grid-template-columns: 1fr; gap: 12px; margin-bottom: 22px; }
+      .about-intro { padding: 22px 18px; margin-bottom: 18px; }
+      .about-intro h2 { font-size: 1.1rem; }
+      .mission-block { flex-direction: column; gap: 14px; padding: 22px 18px; margin-bottom: 20px; }
+      .mission-emoji { font-size: 2.8rem; }
+      .mission-text h2 { font-size: 1.1rem; }
+      .faq-wrap { margin-bottom: 20px; }
+      .faq-header { font-size: 1.15rem; gap: 10px; }
+      .faq-body { padding-left: 54px; }
+      .about-footer { padding: 12px 14px; font-size: 0.73rem; flex-wrap: wrap; justify-content: center; text-align: center; gap: 6px; }
+    }
+  
+  /* ── Terms of Service ─────────────────── */
+  .tos-wrap { padding:0 0 40px; }
+  .tos-lang-btn { flex:1; padding:10px; border-radius:12px; border:2px solid #E5E7EB;
+    background:#fff; font-size:.85rem; font-weight:800; cursor:pointer; font-family:inherit;
+    color:#6B7280; transition:all .15s; }
+  .tos-lang-btn.active { background:#7C3AED; color:#fff; border-color:#7C3AED; }
+  .tos-lang-btn:hover:not(.active) { border-color:#7C3AED; color:#7C3AED; }
+  .tos-content { background:#fff; border-radius:20px; padding:22px 18px;
+    box-shadow:0 2px 12px rgba(0,0,0,.07); }
+  .tos-title { font-size:.95rem; font-weight:900; color:#1E1B4B; margin-bottom:16px;
+    padding-bottom:10px; border-bottom:2px solid #EDE9FE; line-height:1.5; }
+  .tos-section { font-size:.875rem; font-weight:900; color:#7C3AED; margin:14px 0 6px; line-height:1.5; }
+  .tos-para { font-size:.85rem; color:#374151; line-height:1.9; margin-bottom:8px; }
+  .tos-lang { display:none; }
+  .tos-lang.active { display:block; }
+
+    /* ── Terms of Service — glass style (matches About tab) ── */
+    .tos-en-wrap { max-width: 860px; margin: 0 auto; padding: 40px 20px 60px; }
+    .tos-header-card {
+      margin-bottom: 26px;
+    }
+    .tos-main-title { font-size: 1.75rem; font-weight: 900; color: #fff; line-height: 1.2; margin-bottom: 6px; }
+    .tos-main-sub   { font-size: 0.85rem; color: rgba(255,255,255,0.6); }
+
+    .tos-card {
+      background: var(--card-glass);
+      border: 1px solid var(--border-glass);
+      border-radius: 18px;
+      padding: 22px 22px;
+      backdrop-filter: blur(6px);
+      margin-bottom: 14px;
+    }
+    .tos-en-section { display: flex; gap: 16px; align-items: flex-start; }
+    .tos-en-num {
+      width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #7C3AED, #E91E8C);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; font-weight: 900; color: #fff;
+    }
+    .tos-en-title {
+      font-size: 0.95rem; font-weight: 900; color: #fff;
+      margin-bottom: 10px;
+    }
+    .tos-en-text {
+      font-size: 0.84rem; color: rgba(255,255,255,0.78);
+      line-height: 1.8; margin-bottom: 8px;
+    }
+    .tos-en-text:last-child { margin-bottom: 0; }
+    .tos-en-text strong { color: rgba(255,255,255,0.95); font-weight: 800; }
+
+    @media (max-width: 600px) {
+      .tos-en-wrap { padding: 20px 14px 50px; }
+      .tos-main-title { font-size: 1.2rem; }
+      .tos-card { padding: 16px; }
+    }
+  </style>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#7C3AED">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TheNetSMM">
+</head>
+<body>
+
+  <!-- ═══════════════ NAVBAR ═══════════════ -->
+  <nav class="navbar">
+    <span class="logo" onclick="showSection('login')">TheNet<span>SMM</span></span>
+    <div class="nav-links">
+      <button class="nav-link active" id="nl-login"    onclick="showSection('login')">Login</button>
+      <button class="nav-link"        id="nl-signup"   onclick="window.location.href='/signup'">Signup</button>
+      <button class="nav-link"        id="nl-api"      onclick="showSection('api')">API</button>
+      <button class="nav-link"        id="nl-faqs"     onclick="goToFaq()">FAQs</button>
+      <button class="nav-link"        id="nl-terms"    onclick="showSection('terms')">Terms</button>
+      <button class="nav-link"        id="nl-services" onclick="showSection('services')">Services</button>
+      <button class="nav-link"        id="nl-about"    onclick="showSection('about')">About Us</button>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleDrawer()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="mobile-drawer" id="drawer">
+    <button class="nav-link" onclick="showSection('login');closeDrawer()">Login</button>
+    <button class="nav-link" onclick="window.location.href='/signup'">Signup</button>
+    <button class="nav-link" onclick="showSection('api');closeDrawer()">API</button>
+    <button class="nav-link" onclick="goToFaq();closeDrawer()">FAQs</button>
+    <button class="nav-link" onclick="showSection('terms');closeDrawer()">Terms</button>
+    <button class="nav-link" onclick="showSection('services');closeDrawer()">Services</button>
+    <button class="nav-link" onclick="showSection('about');closeDrawer()">About Us</button>
+  </div>
+
+  <!-- ═══════════════ LOGIN ═══════════════ -->
+  <section class="section active" id="sec-login">
+    <!-- Mobile brand card (hidden on desktop) -->
+    <div class="mobile-brand">
+      <div class="mb-logo">TheNet<span>SMM</span></div>
+      <div class="mb-lines">
+        <div class="mb-line"></div>
+        <div class="mb-line"></div>
+        <div class="mb-line"></div>
+      </div>
+    </div>
+    <div class="auth-split">
+      <div class="auth-hero">
+        <h1>TheNet<span class="pink">SMM</span>: Myanmar's Premier Choice for Digital Growth</h1>
+        <p class="hero-desc">In today's digital era, selecting a Reliable SMM Partner is the foundation of online success. TheNetSMM stands out as a leading wholesale provider, offering a comprehensive suite of high-quality social media marketing services at unbeatable prices. Whether you are building a new brand or scaling an existing presence, we provide top-tier solutions for Facebook, TikTok, Telegram, YouTube, and Instagram. Don't let your efforts go to waste — choose a provider that delivers real results efficiently.</p>
+        <ul class="hero-bullets">
+          <li class="hero-bullet"><div class="bullet-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Instant Order Processing</li>
+          <li class="hero-bullet"><div class="bullet-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Dedicated 24/7 Support</li>
+          <li class="hero-bullet"><div class="bullet-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Wholesale Prices Guaranteed</li>
+        </ul>
+      </div>
+      <div class="auth-form-side">
+        <div class="auth-card">
+          <div class="avatar-wrap"><div class="avatar-circle"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg></div></div>
+          <h2 class="auth-title">Login</h2>
+          <div class="alert" id="loginAlert"></div>
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+              <input type="text" id="li-email" placeholder="Enter your username" autocomplete="username" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.8-2.2-5-5-5S7 3.2 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.7 1.4-3.1 3.1-3.1 1.7 0 3.1 1.4 3.1 3.1v2z"/></svg>
+              <input type="password" id="li-pw" placeholder="Enter your password" autocomplete="current-password" />
+              <button type="button" class="eye-btn" onclick="togglePw('li-pw','eye-li')">
+                <svg id="eye-li" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </button>
+            </div>
+            <div class="forgot-wrap"><a href="/forgot-password" class="forgot-link">Forgot password?</a></div>
+          </div>
+          <button class="btn-primary" id="loginBtn" onclick="doLogin()">Log In</button>
+          <p class="auth-footer-p">Not registered yet? <a href="/signup">Sign Up &rsaquo;</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SIGNUP ═══════════════ -->
+  <section class="section" id="sec-signup">
+    <!-- Mobile brand card (hidden on desktop) -->
+    <div class="mobile-brand">
+      <div class="mb-logo">TheNet<span>SMM</span></div>
+      <div class="mb-lines">
+        <div class="mb-line"></div>
+        <div class="mb-line"></div>
+        <div class="mb-line"></div>
+      </div>
+    </div>
+    <div class="auth-split">
+      <div class="auth-hero">
+        <h1>Join <span class="pink">TheNetSMM</span> — Grow Your Digital Presence Today</h1>
+        <p class="hero-desc">Sign up in seconds and unlock access to Myanmar's most affordable and reliable social media marketing panel. Whether you're an influencer, brand owner, or reseller — TheNetSMM has everything you need to grow fast and scale smartly.</p>
+        <ul class="hero-bullets">
+          <li class="hero-bullet"><div class="bullet-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Free Account — No Setup Fees</li>
+          <li class="hero-bullet"><div class="bullet-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Access 100+ SMM Services</li>
+          <li class="hero-bullet"><div class="bullet-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>API Integration Available</li>
+        </ul>
+      </div>
+      <div class="auth-form-side">
+        <div class="auth-card">
+          <div class="avatar-wrap"><div class="avatar-circle"><svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg></div></div>
+          <h2 class="auth-title">Sign Up</h2>
+          <div class="alert" id="signupAlert"></div>
+          <div class="form-group">
+            <label class="form-label">Name</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+              <input type="text" id="su-name" placeholder="Enter your name" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+              <input type="email" id="su-email" placeholder="Enter your email" autocomplete="email" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24"><path d="M18 8h-1V6c0-2.8-2.2-5-5-5S7 3.2 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.7 1.4-3.1 3.1-3.1 1.7 0 3.1 1.4 3.1 3.1v2z"/></svg>
+              <input type="password" id="su-pw" placeholder="Create a password" autocomplete="new-password" />
+              <button type="button" class="eye-btn" onclick="togglePw('su-pw','eye-su')">
+                <svg id="eye-su" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </button>
+            </div>
+          </div>
+          <button class="btn-primary" id="signupBtn" onclick="doSignup()">Sign Up</button>
+          <p class="auth-footer-p">Already have an account? <a href="#" onclick="showSection('login');return false;">Log In &rsaquo;</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ API ═══════════════ -->
+  <section class="section" id="sec-api">
+    <div class="placeholder-wrap">
+      <div class="ph-emoji">⚡</div>
+      <h2>API Documentation</h2>
+      <p>API documentation and integration guide will be available here soon.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ FAQs ═══════════════ -->
+  <section class="section" id="sec-faqs">
+    <div class="placeholder-wrap">
+      <div class="ph-emoji">❓</div>
+      <h2>Frequently Asked Questions</h2>
+      <p>FAQ content is being prepared and will be available here soon.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ TERMS ═══════════════ -->
+  <section class="section" id="sec-terms">
+
+      <div class="tos-en-wrap">
+        <div class="tos-header-card">
+          <h2 class="tos-main-title">Terms of Service</h2>
+          <p class="tos-main-sub">TheNetSMM — Operational Procedures &amp; Policies</p>
+        </div>
+        <div class="tos-card"><div class="tos-en-section"><div class="tos-en-num">1</div><div>
+          <h3 class="tos-en-title">General Agreement</h3>
+          <p class="tos-en-text">By registering an account or utilizing any services on the TheNetSMM platform, it is deemed that you have fully read, understood, and unconditionally agreed to be bound by all the terms and conditions outlined below. If you do not agree with any part of these terms, you must immediately cease all use of our services.</p>
+        </div></div></div>
+        <div class="tos-card"><div class="tos-en-section"><div class="tos-en-num">2</div><div>
+          <h3 class="tos-en-title">Service Scope &amp; Limitations</h3>
+          <p class="tos-en-text"><strong>Purpose:</strong> TheNetSMM is intended solely for enhancing the online "appearance" of social media accounts. We do not guarantee that new followers, likes, or views will interact or engage with your content.</p>
+          <p class="tos-en-text"><strong>Delivery Time:</strong> The delivery times provided for each service are estimates only. Depending on current server loads, delays may occur. Orders in "Processing" status cannot be canceled or refunded due to duration.</p>
+          <p class="tos-en-text"><strong>Double Orders:</strong> Placing multiple orders for the same link before the initial service is completed is strictly prohibited. TheNetSMM assumes no responsibility and will not issue refunds for order errors or failures caused by such overlapping requests.</p>
+        </div></div></div>
+        <div class="tos-card"><div class="tos-en-section"><div class="tos-en-num">3</div><div>
+          <h3 class="tos-en-title">Financial &amp; Refund Policy</h3>
+          <p class="tos-en-text"><strong>Irreversible Deposits:</strong> Once a deposit is successfully made, funds cannot be withdrawn or refunded back to the original payment method under any circumstances. Deposited funds must be used exclusively for purchasing services on TheNetSMM.</p>
+          <p class="tos-en-text"><strong>Refund Logic:</strong> If a server fails to deliver an order, the corresponding amount will be credited back only to the User's Wallet Balance on the platform.</p>
+          <p class="tos-en-text"><strong>Disputes &amp; Chargebacks:</strong> Initiating groundless disputes or chargebacks will result in the immediate and permanent termination of your account, along with the forfeiture of any remaining balance.</p>
+        </div></div></div>
+        <div class="tos-card"><div class="tos-en-section"><div class="tos-en-num">4</div><div>
+          <h3 class="tos-en-title">User Obligations</h3>
+          <p class="tos-en-text"><strong>Public Access:</strong> Users must ensure that the target social media account is set to "Public" before placing an order. No compensation or refunds will be provided for failures resulting from accounts set to Private or for providing incorrect links.</p>
+          <p class="tos-en-text"><strong>Prohibited Content:</strong> Ordering services for links involving illegal activities, pornography, hate speech, or drug-related content is strictly forbidden. We reserve the right to terminate such orders immediately without a refund.</p>
+        </div></div></div>
+        <div class="tos-card"><div class="tos-en-section"><div class="tos-en-num">5</div><div>
+          <h3 class="tos-en-title">Limitation of Liability</h3>
+          <p class="tos-en-text">While TheNetSMM strives for maximum efficiency, we are not liable for account suspensions, content deletions, or fluctuations in counts (drops) caused by algorithm updates or policy changes on social media platforms (e.g., Facebook, Instagram, TikTok). Use of these services is at the user's own risk.</p>
+        </div></div></div>
+        <div class="tos-card"><div class="tos-en-section"><div class="tos-en-num">6</div><div>
+          <h3 class="tos-en-title">Privacy Policy</h3>
+          <p class="tos-en-text">We are committed to protecting your privacy. Any personal information collected will be used solely for the fulfillment of your orders and will never be sold, shared, or redistributed to any third party.</p>
+        </div></div></div>
+      </div>
+  </section>
+
+  <!-- ═══════════════ SERVICES ═══════════════ -->
+  <section class="section" id="sec-services">
+    <div class="placeholder-wrap">
+      <div class="ph-emoji">🛒</div>
+      <h2>Our Services</h2>
+      <p>Full service listing and pricing will be available here soon.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════ ABOUT US ═══════════════ -->
+  <section class="section" id="sec-about">
+    <div class="about-wrap">
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon-circle">
+            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 13l-3-3 1.41-1.41L10 11.17l5.59-5.59L17 7l-7 7z"/></svg>
+          </div>
+          <h3>Developer-Backed Security</h3>
+          <div class="feature-underline"></div>
+          <p>ကျွန်တော်တို့ Platform ကို Developer ကိုယ်တိုင် ထိန်းသိမ်းထားတာကြောင့် သင်ရဲ့ Data နဲ့ ငွေပေးချေမှုတွေကို အဆင့်မြင့် Security စနစ်တွေနဲ့ ကာကွယ်ပေးထားပြီး တခြားသူတွေထက် ပိုမိုမြန်ဆန်ပြီး လုံခြုံစိတ်ချရပါတယ်။</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-circle">
+            <svg viewBox="0 0 24 24"><path d="M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z"/></svg>
+          </div>
+          <h3>Wholesale Pricing</h3>
+          <div class="feature-underline"></div>
+          <p>မြန်မာနိုင်ငံမှာ ကြားခံမရှိဘဲ တိုက်ရိုက်ဝန်ဆောင်မှုပေးတာကြောင့် Wholesale ဈေးနှုန်းများဖြင့် SMM Services များကို ပေးစာလည်ပတ်ပြီး ဈေးကွက်ထဲမှာ အသက်သာဆုံးနှုန်းထားတွေကို အာမခံပါတယ်။</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon-circle">
+            <svg viewBox="0 0 24 24"><path d="M12 1c-4.97 0-9 4.03-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7c0-4.97-4.03-9-9-9z"/></svg>
+          </div>
+          <h3>24/7 Human Support</h3>
+          <div class="feature-underline"></div>
+          <p>စက်ရုပ်တွေနဲ့တင်မဟုတ်ဘဲ လူကိုယ်တိုင် ဖြေကြားပေးတဲ့ Customer Support စနစ် ရှိပါတယ်။ မည်သည့် အချိန်မဆို ကျွန်တော်တို့ Team မှ Support ပေးနိုင်ပါတယ်။</p>
+        </div>
+      </div>
+
+      <div class="about-intro">
+        <h2><span class="pink">About TheNetSmm</span> – Myanmar's Next-Gen Digital Growth Hub</h2>
+        <p>TheNetSmm ဆိုတာ Social Media Marketing လောကမှာ ဝန်ဆောင်မှုပေးရုံသက်သက်မဟုတ်ဘဲ သင့်ရဲ့ Digital အောင်မြင်မှုအတွက် စနစ်တကျ တည်ဆောက်ထားတဲ့ Next-Generation Ecosystem တစ်ခုဖြစ်ပါတယ်။ ကျွန်တော်တို့ဟာ မြန်မာနိုင်ငံရဲ့ IT နဲ့ Digital နည်းပညာနယ်ပယ်မှာ အတွေ့အကြုံရှိတဲ့ ကျွမ်းကျင်သူတွေနဲ့ ဖွဲ့စည်းထားပြီး၊ လူတိုင်း လက်လှမ်းမီနိုင်တဲ့ ဈေးနှုန်းနဲ့ အဆင့်မြင့်ဆုံး ဝန်ဆောင်မှုတွေကို ပေးစွမ်းနေပါတယ်။</p>
+        <div class="sub-heading">🚀 ကျွန်တော်တို့ ကဘယ်သူလဲ? (Who We Are)</div>
+        <p>TheNetSmm ဟာ ခေတ်မှီနည်းပညာတွေကို အခြေခံပြီး တည်ဆောက်ထားတဲ့ မြန်မာ့ဦးဆောင် SMM Panel တစ်ခုဖြစ်ပါတယ်။ ကျွန်တော်တို့ရဲ့ ရည်မှန်းချက်ကတော့ Influencers တွေ၊ လုပ်ငန်းရှင်တွေနဲ့ အနုပညာရှင်တွေရဲ့ Social Media Presence ကို အချိန်တိုအတွင်း ခိုင်မာလာစေဖို့ ဖြစ်ပါတယ်။ ကျွန်တော်တို့ရဲ့ စနစ်ကို Developer ကိုယ်တိုင် စနစ်တကျ ထိန်းသိမ်းထားတာကြောင့် တခြားသူတွေထက် ပိုမိုမြန်ဆန်ပြီး လုံခြုံစိတ်ချရပါတယ်။</p>
+        <div class="sub-heading" style="margin-top:22px;">💡 TheNetSmm ကို ဘာကြောင့် ရွေးချယ်သင့်တာလဲ?</div>
+        <ul class="why-list">
+          <li class="why-item"><span class="why-tag">Precision Delivery</span><span class="why-text">အော်ဒါတိုင်းကို စက္ကန့်ပိုင်းအတွင်း စတင်လုပ်ဆောင်ပေးတဲ့ <strong>အလိုအလျောက် စနစ်</strong>ကို အသုံးပြုထားပါတယ်</span></li>
+          <li class="why-item"><span class="why-tag">Developer Security</span><span class="why-text">သင့်ရဲ့ Data နဲ့ ငွေပေးချေမှုတွေကို <strong>အဆင့်မြင့် Security</strong> စနစ်တွေနဲ့ ကာကွယ်ထားပါတယ်</span></li>
+          <li class="why-item"><span class="why-tag">Wholesale Pricing</span><span class="why-text">ကြားခံမရှိဘဲ တိုက်ရိုက်ဝန်ဆောင်မှုပေးတာကြောင့် <strong>ဈေးကွက်ထဲမှာ အသက်သာဆုံး</strong>နှုန်းထားတွေကို အာမခံပါတယ်</span></li>
+          <li class="why-item"><span class="why-tag">24/7 Support</span><span class="why-text">စက်ရုပ်တွေနဲ့တင်မဟုတ်ဘဲ <strong>လူကိုယ်တိုင် ဖြေကြားပေးတဲ့</strong> Customer Support စနစ် ရှိပါတယ်</span></li>
+        </ul>
+      </div>
+
+      <div class="mission-block">
+        <div class="mission-emoji">🌍</div>
+        <div class="mission-text">
+          <h2>ကျွန်တော်တို့ရဲ့ ရည်မှန်းချက် <span class="pink">(Our Mission)</span></h2>
+          <p>မြန်မာနိုင်ငံက Digital Content Creator တွေနဲ့ လုပ်ငန်းရှင်တိုင်းအတွက် အရည်အသွေးမြင့် Social Media Marketing ကို ဈေးနှုန်းသက်သာစွာနဲ့ တစ်နေရာတည်းမှာ ရရှိစေဖို့တွက်ပါ။</p>
+          <p>မြန်မာနိုင်ငံမှ လုပ်ငန်းရှင်များ, Influencer များနှင် Brand များအတွက် ကမ္ဘာ့အဆင့်မြင့် Digital Growth Solutions များကို အလွယ်တကူ ဝယ်ယူနိုင်ပြီး, လုံခြုံစိတ်ချရပြီး, တစ်ခန်းစာပတ်သကဲ့ ရရှိနိုင်ရန် ရည်ရွယ်ပါသည်။</p>
+        </div>
+      </div>
+
+      <div class="faq-wrap">
+        <div class="faq-header"><div class="faq-q-icon">?</div>FAQ (မကြာခဏ မေးလေ့ရှိသော မေးခွန်းများ)</div>
+        <div class="faq-item" id="faq1">
+          <div class="faq-question" onclick="toggleFaq('faq1')">
+            <div class="faq-num">1</div>
+            <div class="faq-q-text">TheNetSmm ဆိုတာ ဘာလဲ?</div>
+            <div class="faq-arrow">▼</div>
+          </div>
+          <div class="faq-body">TheNetSmm ဆိုတာ Facebook, TikTok, Instagram, YouTube နဲ့ Telegram စတဲ့ Platform တွေအတွက် Followers, Likes, Views နဲ့ တခြား Engagement ဝန်ဆောင်မှုတွေကို လက်ကားဈေးနှုန်းနဲ့ ဝယ်ယူနိုင်တဲ့ SMM Platform တစ်ခုဖြစ်ပါတယ်။</div>
+        </div>
+        <div class="faq-item" id="faq2">
+          <div class="faq-question" onclick="toggleFaq('faq2')">
+            <div class="faq-num">2</div>
+            <div class="faq-q-text">အော်ဒါတွေက ဘယ်လောက်ကြာတတ်လဲ?</div>
+            <div class="faq-arrow">▼</div>
+          </div>
+          <div class="faq-body">ကျွန်တော်တို့ရဲ့ စနစ်ဟာ ၁၀၀% အလိုအလျောက် (Automated) ဖြစ်တာကြောင့် ငွေပေးချေမှုပြီးတာနဲ့ အော်ဒါအများစုဟာ စက္ကန့်ပိုင်းအတွင်း စတင်ဆောင်ရွက်ပါတယ်။ အများဆုံး 24 နာရီအတွင်း ပြီးမြောက်ပါသည်။</div>
+        </div>
+        <div class="faq-item" id="faq3">
+          <div class="faq-question" onclick="toggleFaq('faq3')">
+            <div class="faq-num">3</div>
+            <div class="faq-q-text">ငွေပေးချေမှုနဲ့ ပတ်သက်ပြီး မေးချင်တာ?</div>
+            <div class="faq-arrow">▼</div>
+          </div>
+          <div class="faq-body">ကျွန်ုပ်တို့တွင် ငွေပေးချေနည်းများကို လက်ခံပေးပါသည်။ ငွေဖြည့်ပြီးပါက သင့် Balance မှ ဝန်ဆောင်မှုများ တိုက်ရိုက်ဝယ်ယူနိုင်ပါသည်။ ပိုမိုသိရှိလိုပါက Support Team ထံ ဆက်သွယ်ပါ။</div>
+        </div>
+      </div>
+
+      <div class="about-footer">
+        <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z" stroke-width="1.5"/></svg>
+        <span>လုံခြုံစိတ်ချရသော ✔</span>
+        <span style="color:rgba(255,255,255,0.3)">|</span>
+        <span>အရည်အသွေးမြင့် ✔</span>
+        <span style="color:rgba(255,255,255,0.3)">|</span>
+        <span>သင်အောင်မြင်မှုသည် ကျွန်ုပ်တို့၏ ရည်မှန်းချက် ✔</span>
+      </div>
+    </div>
+  </section>
+
+  <script src="config.js">
+</script>
+  <script>
+    const TABS = ['login','signup','api','faqs','terms','services','about'];
+
+    function showSection(id) {
+      TABS.forEach(t => {
+        document.getElementById('sec-'+t).classList.toggle('active', t === id);
+        const nl = document.getElementById('nl-'+t);
+        if (nl) nl.classList.toggle('active', t === id);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function toggleDrawer() {
+      document.getElementById('drawer').classList.toggle('open');
+      document.getElementById('hamburger').classList.toggle('open');
+    }
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('hamburger').classList.remove('open');
+    }
+
+    function toggleFaq(id) {
+      const item = document.getElementById(id);
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    }
+
+    function togglePw(inputId, iconId) {
+      const inp = document.getElementById(inputId);
+      const icon = document.getElementById(iconId);
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.innerHTML = `<path d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>`;
+      } else {
+        inp.type = 'password';
+        icon.innerHTML = `<path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>`;
+      }
+    }
+
+    function showAlert(id, msg, type='error') {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'alert show alert-' + type;
+      el.textContent = msg;
+    }
+    function hideAlert(id) {
+      const el = document.getElementById(id);
+      if (el) el.className = 'alert';
+    }
+
+    async function doLogin() {
+      hideAlert('loginAlert');
+      const user = document.getElementById('li-email').value.trim();
+      const pw   = document.getElementById('li-pw').value;
+      if (!user || !pw) { showAlert('loginAlert','Please fill in all fields.'); return; }
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Logging in...';
+      try {
+        const data = await apiCall('/api/auth/login','POST',{username:user,password:pw});
+        // Save non-sensitive user profile to localStorage (token is in HttpOnly cookie)
+        if (data.user) localStorage.setItem('smm_user', JSON.stringify(data.user));
+        // iOS Safari fallback: also store token in sessionStorage (cookies sometimes don't persist)
+        if (data.token) {
+          try { sessionStorage.setItem('smm_token_fallback', data.token); } catch(_) {}
+        }
+        window.location.replace('/');
+      } catch(e) {
+        showAlert('loginAlert', e.message || 'Login failed.');
+        btn.disabled = false; btn.textContent = 'Log In';
+      }
+    }
+
+    async function doSignup() {
+      hideAlert('signupAlert');
+      const name  = document.getElementById('su-name').value.trim();
+      const email = document.getElementById('su-email').value.trim();
+      const pw    = document.getElementById('su-pw').value;
+      if (!name || !email || !pw) { showAlert('signupAlert','Please fill in all fields.'); return; }
+      const btn = document.getElementById('signupBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Creating account...';
+      try {
+        await apiCall('/api/auth/signup','POST',{name,email,password:pw});
+        showAlert('signupAlert','Account created! Redirecting to login...','success');
+        setTimeout(()=>showSection('login'), 1800);
+        btn.disabled = false; btn.textContent = 'Sign Up';
+      } catch(e) {
+        showAlert('signupAlert', e.message || 'Signup failed.');
+        btn.disabled = false; btn.textContent = 'Sign Up';
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        if (document.getElementById('sec-login').classList.contains('active')) doLogin();
+        else if (document.getElementById('sec-signup').classList.contains('active')) doSignup();
+      }
+    });
+
+    /* FAQs tab → About section + scroll to FAQ */
+    function goToFaq() {
+      showSection('about');
+      setTimeout(() => {
+        const el = document.getElementById('faqAnchor');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+
+    redirectIfLoggedIn();
+  </script>
+
+  <script>
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
